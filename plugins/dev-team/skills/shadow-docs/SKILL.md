@@ -1,12 +1,12 @@
 ---
 description: Generates high-level technical documentation for an implemented feature.
 tags: [sdd, documentation, flow]
-name: shadow.docs
+name: shadow-docs
 ---
 
 # shadow-docs
 
-Spawns `shadow:spec-writer` to read the archived feature spec and modified source files, then produce Mermaid.js diagrams and flow documentation.
+Spawns `spec-writer` (`invoke_subagent` in Antigravity, `Agent`/`Task` in Claude Code) to read the archived feature spec and modified source files, then produce Mermaid.js diagrams and flow documentation.
 
 **Usage:**
 ```
@@ -20,14 +20,11 @@ Spawns `shadow:spec-writer` to read the archived feature spec and modified sourc
 
 ## Dispatch
 
-<dispatch_required agent="shadow:spec-writer">
-Read archived feature and modified files. Generate Mermaid.js flow documentation.
-</dispatch_required>
+Dispatch `spec-writer` (`invoke_subagent` with `TypeName: "spec-writer"` in Antigravity, or `Agent` / `Task` with `subagent_type: "spec-writer"` in Claude Code):
 
 ```yaml
-Task:
-  subagent_type: "shadow:spec-writer"
-  prompt: |
+subagent: "spec-writer"
+prompt: |
     Feature ID: {FEATURE_ID argument}
     Output path: {value of --dist flag, default: ./docs}
 
@@ -49,4 +46,4 @@ Task:
 
 ## Agents
 
-- **shadow:spec-writer**: Senior Technical Writer. Evidence-based documentation derived strictly from actual modified files. Produces Mermaid.js diagrams, API contracts, and logic breakdowns.
+- **spec-writer**: Senior Technical Writer. Evidence-based documentation derived strictly from actual modified files. Produces Mermaid.js diagrams, API contracts, and logic breakdowns.

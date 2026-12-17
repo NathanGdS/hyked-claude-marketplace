@@ -47,7 +47,7 @@ Each phase gates the next. Do not skip or reorder.
 
 ### What to read
 
-1. **Docs**: `README.md`, `CLAUDE.md`, `docs/*.md`, `wiki/` — project conventions, architecture, constraints
+1. **Docs**: `README.md`, `AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `docs/*.md`, `wiki/` — project conventions, architecture, constraints
 2. **Code**: Identify the tech stack, key modules, patterns, and files most likely affected by the feature
 
 ### How to search
@@ -77,7 +77,7 @@ Unknown unknowns exist in the code, not in the feature description. Research fin
 
 ### Step 1 — Clarify with user
 
-Before drafting stories, use `AskUserQuestion` to ask 2–3 targeted questions about the feature. Base these on gaps found during research. Examples:
+Before drafting stories, use `ask_question` (Antigravity) or `AskUserQuestion` (Claude Code) to ask 2–3 targeted questions about the feature. Base these on gaps found during research. Examples:
 - "Should this feature be accessible to all user roles or restricted?"
 - "Is SSR support required, or client-only is fine?"
 - "Should existing partial implementation X be extended or replaced?"
@@ -98,7 +98,7 @@ US-2: {Title} — {one-line summary}
 
 ### Step 3 — Decision loop
 
-Use `AskUserQuestion` to ask:
+Use `ask_question` (Antigravity) or `AskUserQuestion` (Claude Code) to ask:
 - **approve** → proceed to Step 4
 - **iterate** "feedback" → revise stories and re-present
 - **reject** → halt, write nothing, wait for new instructions
@@ -163,7 +163,7 @@ If no pending stories → print "All stories complete. Proceeding to finish." an
 
 Default parallel limit: **2**. Override with `--parallel-limit=N`.
 
-For each pending story, launch a `general-purpose` agent:
+For each pending story, launch a subagent (`invoke_subagent` with `TypeName: "self"` or `"code-specialist"` in Antigravity, or `Agent` with `subagent_type: "general-purpose"` in Claude Code):
 
 ```
 Context (root.md content)

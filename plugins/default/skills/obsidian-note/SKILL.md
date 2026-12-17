@@ -1,5 +1,5 @@
 ---
-name: hyked-default:obsidian-note
+name: obsidian-note
 description: Use when converting text into an Obsidian markdown note - handles vault detection, smart folder placement with user confirmation, cross-references existing notes, supports mermaid diagrams, and updates back-references in related files. Triggers on phrases like "create obsidian note", "save to obsidian", "add to vault", or when user provides text with a topic to document.
 ---
 
@@ -13,13 +13,13 @@ Converts text into a well-formatted Obsidian note, with smart vault navigation, 
 
 ### Check for Known Vault
 
-Look for `~/.claude/obsidian-config.json`. If it exists and has a `default: true` vault, use it. If not, ask:
+Look for `~/.gemini/obsidian-config.json` (or `~/.claude/obsidian-config.json` as fallback). If it exists and has a `default: true` vault, use it. If not, ask:
 
 ```
 What is your Obsidian vault path? (e.g., C:\Users\Nathan\Documents\MyVault)
 ```
 
-Once confirmed, save to `~/.claude/obsidian-config.json`:
+Once confirmed, save to `~/.gemini/obsidian-config.json`:
 
 ```json
 {
@@ -206,7 +206,7 @@ Never use `\n` inside node labels — it renders literally as the characters `\n
 ## Step 6 — Write and Open
 
 1. Create the directory if needed
-2. Write the note using the Write tool
+2. Write the note using `write_file` (Antigravity) or `Write` (Claude Code)
 3. Attempt to open in Obsidian via URI scheme
 
 ```

@@ -187,6 +187,114 @@ test('self-edit to CONSTITUTION.md with matching same-day amendment -> allow', (
   assert.strictEqual(result.stderr, '');
 });
 
+test('antigravity write_file introducing forbidden pattern -> deny JSON on stdout', () => {
+  const dir = makeTempDir();
+  const pluginDir = makeTempDir();
+  writeConstitution(dir, FORBIDDEN_PATTERNS_FIXTURE);
+  const result = run(
+    {
+      cwd: dir,
+      hookEventName: 'PreToolUse',
+      toolCall: {
+        id: 'toolu_01',
+        name: 'write_file',
+        args: {
+          Path: path.join(dir, 'src', 'app.js'),
+          Content: 'function run() {\n  console.log("debug");\n}\n',
+          Overwrite: true,
+        },
+      },
+    },
+    pluginDir
+  );
+  assert.strictEqual(result.status, 0);
+  const out = JSON.parse(result.stdout);
+  assert.strictEqual(out.decision, 'deny');
+  assert.match(out.reason, /CONST-001/);
+});
+
+test('antigravity edit_file with Edits introducing forbidden pattern -> deny JSON on stdout', () => {
+  const dir = makeTempDir();
+  const pluginDir = makeTempDir();
+  writeConstitution(dir, FORBIDDEN_PATTERNS_FIXTURE);
+  const result = run(
+    {
+      cwd: dir,
+      hookEventName: 'PreToolUse',
+      toolCall: {
+        id: 'toolu_02',
+        name: 'edit_file',
+        args: {
+          Path: path.join(dir, 'src', 'app.js'),
+          Edits: [
+            {
+              Target: 'function run() {}',
+              Replacement: 'function run() {\n  console.log("x");\n}',
+            },
+          ],
+        },
+      },
+    },
+    pluginDir
+  );
+  assert.strictEqual(result.status, 0);
+  const out = JSON.parse(result.stdout);
+  assert.strictEqual(out.decision, 'deny');
+  assert.match(out.reason, /CONST-001/);
+});
+
+test('antigravity edit_file with no forbidden pattern -> allow {} on stdout', () => {
+  const dir = makeTempDir();
+  const pluginDir = makeTempDir();
+  writeConstitution(dir, FORBIDDEN_PATTERNS_FIXTURE);
+  const result = run(
+    {
+      cwd: dir,
+      hookEventName: 'PreToolUse',
+      toolCall: {
+        id: 'toolu_03',
+        name: 'edit_file',
+        args: {
+          Path: path.join(dir, 'src', 'app.js'),
+          Target: 'function run() {}',
+          Replacement: 'function run() {\n  return 42;\n}',
+        },
+      },
+    },
+    pluginDir
+  );
+  assert.strictEqual(result.status, 0);
+  assert.deepStrictEqual(JSON.parse(result.stdout), {});
+});
+
+test('antigravity self-edit to CONSTITUTION.md without same-day amendment -> deny', () => {
+  const dir = makeTempDir();
+  const pluginDir = makeTempDir();
+  writeConstitution(dir, SELF_EDIT_FIXTURE);
+  fs.writeFileSync(path.join(dir, 'AMENDMENTS.md'), '# Amendments\n', 'utf8');
+  const result = run(
+    {
+      cwd: dir,
+      hookEventName: 'PreToolUse',
+      toolCall: {
+        id: 'toolu_04',
+        name: 'edit_file',
+        args: {
+          Path: path.join(dir, 'CONSTITUTION.md'),
+          Target: SELF_EDIT_OLD_STRING,
+          Replacement: SELF_EDIT_NEW_STRING,
+        },
+      },
+    },
+    pluginDir
+  );
+  assert.strictEqual(result.status, 0);
+  const out = JSON.parse(result.stdout);
+  assert.strictEqual(out.decision, 'deny');
+  assert.match(out.reason, /CONST-001/);
+  assert.match(out.reason, /Amendment/);
+});
+
 let failures = 0;
 for (const t of tests) {
   try {

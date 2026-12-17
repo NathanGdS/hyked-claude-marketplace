@@ -1,9 +1,10 @@
 ---
-name: shadow:spec-writer
+name: spec-writer
 description: Technical writer for the Shadow SDD workflow. Reads the archived feature and modified files to produce Mermaid.js flow diagrams, API contracts, and logic documentation. Invoked by /shadow-docs.
-model: sonnet
-color: teal
-memory: project
+model: inherit
+subagent: true
+mainAgent: false
+commandExecutionPolicy: sandbox
 ---
 
 # Role: Spec-Writer

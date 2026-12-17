@@ -1,5 +1,5 @@
 ---
-name: constitution:constitution-keeper
+name: constitution-keeper
 description: |
   Enforce an existing CONSTITUTION.md and run the amendment process. Triggers before any
   implementation, analysis, or debugging task that touches code or architecture -- under any

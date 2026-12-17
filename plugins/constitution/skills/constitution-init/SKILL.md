@@ -1,5 +1,5 @@
 ---
-name: constitution:constitution-init
+name: constitution-init
 description: |
   Bootstrap a new CONSTITUTION.md and AMENDMENTS.md for the current project via an interview.
   Use when the user says "set up a constitution", "create CONSTITUTION.md", "init constitution",
@@ -20,8 +20,7 @@ inference alone.
   the user first and getting explicit confirmation.
 - MUST NOT commit the files it writes. Stage only (`git add`). Committing is the user's explicit
   decision.
-- MUST NOT create a `CLAUDE.md` solely to add the constitution pointer. If the project has no
-  `CLAUDE.md`, skip step 5 entirely.
+- MUST NOT create an `AGENTS.md`, `GEMINI.md`, or `CLAUDE.md` solely to add the constitution pointer. If the project has none of these instruction files, skip step 5 entirely.
 - MUST NOT invent a regex/glob for a rule that is actually a judgment call. Nuanced rules get an
   `Implemented in` reference and rationale, but no Forbidden Patterns row — they're enforced by
   `constitution-keeper`'s reasoning layer at edit time, not by the hook.
@@ -33,7 +32,7 @@ inference alone.
 Look at the project structure, manifest files (`package.json`, `pyproject.toml`, `go.mod`, etc.),
 and recent commit history (`git log --oneline -30`). From this, draft 3-8 **candidate** rules —
 things the codebase already seems to do consistently, or stated conventions found in existing docs
-(`CLAUDE.md`, `CONTRIBUTING.md`, `README.md`). Present the candidates as a numbered list. These are
+(`AGENTS.md`, `GEMINI.md`, `CLAUDE.md`, `CONTRIBUTING.md`, `README.md`). Present the candidates as a numbered list. These are
 drafts only — nothing is written yet.
 
 ### Step 2 — Interview, per candidate rule
@@ -113,17 +112,17 @@ git add CONSTITUTION.md AMENDMENTS.md
 
 Do not commit. Tell the user the files are staged and ready for review.
 
-### Step 5 — CLAUDE.md pointer (only if CLAUDE.md already exists)
+### Step 5 — Instruction file pointer (only if AGENTS.md, GEMINI.md, or CLAUDE.md already exists)
 
-If the project has no `CLAUDE.md`, skip this step entirely — never create one solely for this.
+If the project has no `AGENTS.md`, `GEMINI.md`, or `CLAUDE.md`, skip this step entirely — never create one solely for this.
 
-If `CLAUDE.md` exists:
+If an instruction file exists (prefer `AGENTS.md`, then `GEMINI.md`, then `CLAUDE.md`):
 - If it already has a `## Constitution` section, replace its body with the single line:
   `See \`constitution-keeper\` skill (auto-triggers before implementation/analysis/debugging tasks).`
 - If it has no `## Constitution` section, ask the user whether to append one with that same line.
   Only append on explicit confirmation.
 
-Stage the change (`git add CLAUDE.md`) if made. Do not commit.
+Stage the change (`git add <file>`) if made. Do not commit.
 
 ## Blocker Criteria
 

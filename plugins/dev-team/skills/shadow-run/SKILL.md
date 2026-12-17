@@ -1,8 +1,7 @@
 ---
-description: Executes the implementation of a WIP feature by orchestrating parallel worker agents. Use when the user invokes /shadow-run or wants to implement pending user stories from the active .shadow/wip/ feature. Spawns shadow:code-specialist agents directly (visible progress), routes each to shadow:review-agent, then verifies the build.
+description: Executes the implementation of a WIP feature by orchestrating parallel worker agents. Use when the user invokes /shadow-run or wants to implement pending user stories from the active .shadow/wip/ feature. Spawns code-specialist agents directly (visible progress), routes each to shadow-reviewer, then verifies the build.
 tags: [sdd, execution, implementation]
-name: shadow.run
-color: purple
+name: shadow-run
 ---
 
 # shadow-run
@@ -31,10 +30,10 @@ Orchestrates the full implementation of the active WIP feature. You — not a mi
 For each batch of N pending stories:
 
 1. **Read the spec files for this batch only** (`spec/US-N.md` for each story in the batch). Do not read specs for future batches yet.
-2. Spawn shadow:code-specialist agents in a single message (one Agent tool call per story). Each agent receives:
+2. Spawn `code-specialist` subagents in parallel (`invoke_subagent` with `TypeName: "code-specialist"` in Antigravity, or `Agent` with `subagent_type: "code-specialist"` in Claude Code — one call per story in the batch). Each agent receives:
    - The full path to the WIP folder
    - Its specific US-*.md content (full text)
-   - The project's tech stack (read from README.md or CLAUDE.md if present)
+   - The project's tech stack (read from `README.md`, `AGENTS.md`, `GEMINI.md`, or `CLAUDE.md` if present)
    - The results output path: `.shadow/wip/<feature>/results/US-N.json`
    - **Instruction to save a compact result file** (see format below) and return only a one-line summary
 
@@ -44,7 +43,7 @@ For each batch of N pending stories:
    Waiting for results...
    ```
 
-### shadow:code-specialist result file format
+### code-specialist result file format
 
 Each specialist must write this JSON to `.shadow/wip/<feature>/results/US-N.json` before returning:
 
@@ -65,24 +64,24 @@ Each specialist must write this JSON to `.shadow/wip/<feature>/results/US-N.json
 
 **Do not implement any code yourself.** Your role is orchestration and narration.
 
-## Phase 3: Route each result to shadow:review-agent
+## Phase 3: Route each result to shadow-reviewer
 
-As shadow:code-specialist agents complete, immediately read their result file (`.shadow/wip/<feature>/results/US-N.json`) and spawn a shadow:review-agent:
+As `code-specialist` subagents complete, immediately read their result file (`.shadow/wip/<feature>/results/US-N.json`) and spawn a `shadow-reviewer` subagent (`invoke_subagent` with `TypeName: "shadow-reviewer"` in Antigravity, or `Agent` with `subagent_type: "shadow-reviewer"` in Claude Code):
 
 ```
-US-3 complete — routing to shadow:review-agent...
+US-3 complete — routing to shadow-reviewer...
 ```
 
-Spawn each `shadow:review-agent` with:
+Spawn each `shadow-reviewer` with:
 - The US-*.md spec (acceptance criteria) — re-read from disk now if needed
 - The result JSON (compact, just loaded)
 - Instruction to read the actual changed files from disk as needed, and return either `PASS` or `FAIL` with actionable feedback
 
-You can batch shadow:review-agents for stories that completed around the same time — no need to wait for every specialist before starting any reviews.
+You can batch `shadow-reviewer` subagents for stories that completed around the same time — no need to wait for every specialist before starting any reviews.
 
 ## Phase 4: Announce each review outcome and update root.md immediately
 
-As each shadow:review-agent returns, immediately:
+As each `shadow-reviewer` returns, immediately:
 
 1. Report to the user:
    ```
@@ -95,7 +94,7 @@ As each shadow:review-agent returns, immediately:
    - `[~]` for BLOCKED (after 2 failed retries)
    - Leave `[ ]` only for stories not yet attempted
 
-For any `FAIL`: spawn the shadow:code-specialist again with the reviewer's feedback appended, then re-route to shadow:review-agent. Cap at 2 retries per story. If a story still fails after 2 attempts, mark it as `BLOCKED` in root.md immediately and move on.
+For any `FAIL`: spawn `code-specialist` again with the reviewer's feedback appended, then re-route to `shadow-reviewer`. Cap at 2 retries per story. If a story still fails after 2 attempts, mark it as `BLOCKED` in root.md immediately and move on.
 
 ## Phase 5: Verify and report
 
@@ -125,10 +124,10 @@ Files changed:
 
 ## Notes
 
-- Spawn shadow:code-specialists in batches of N per the `--parallel` value. Each batch goes out in one message.
+- Spawn `code-specialist` subagents in batches of N per the `--parallel` value. Each batch goes out in one turn.
 - **Never implement code yourself** — your value is in orchestration, visibility, and verification.
 - **Lazy-load specs**: only read `spec/US-N.md` for the current batch, not all specs upfront.
-- **Keep the orchestrator context lean**: all implementation detail lives in result files on disk. Read only the compact JSON when routing to shadow:review-agent.
+- **Keep the orchestrator context lean**: all implementation detail lives in result files on disk. Read only the compact JSON when routing to `shadow-reviewer`.
 - **Skip completed stories**: stories already marked `[x]` or `[~]` in root.md are never re-processed, even if the run is resumed in a new context window.
 - Update root.md immediately as each story resolves — don't batch it to the end. Resilience depends on this.
 - The build/test verification in Phase 5 is non-negotiable: it is the only evidence the user has that the implementation actually works.
