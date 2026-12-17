@@ -1,5 +1,5 @@
 ---
-name: hyked:skill-tester
+name: skill-tester
 description: |
   Skill testing methodology - run scenarios without skill (RED), observe failures,
   write skill (GREEN), close loopholes (REFACTOR).

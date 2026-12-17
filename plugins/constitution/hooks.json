@@ -1,0 +1,17 @@
+{
+  "constitution-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "edit_file|write_file",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node ./hooks/constitution-guard.js",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

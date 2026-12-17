@@ -1,5 +1,5 @@
 ---
-name: hyked:skill-creator
+name: skill-creator
 description: |
   TDD-driven skill creation workflow. Use this skill whenever the user wants to create a new
   skill, build a process skill, or document a workflow as a SKILL.md. Enforces RED-GREEN-REFACTOR
@@ -136,7 +136,7 @@ skill-name/
 
 ```yaml
 ---
-name: namespace:skill-name
+name: skill-name
 description: |
   [What it does. When to trigger. Be specific about triggering phrases.
    Lean slightly "pushy" — skills tend to undertrigger.]

@@ -4,8 +4,8 @@ const fs = require('fs');
 const path = require('path');
 const { execSync } = require('child_process');
 
-function resolveProjectRoot() {
-  const cwd = process.cwd();
+function resolveProjectRoot(agentCwd) {
+  const cwd = agentCwd || process.cwd();
   const candidates = [cwd];
   try {
     const top = execSync('git rev-parse --show-toplevel', {
@@ -28,6 +28,58 @@ function toPosix(p) {
   return p.split(path.sep).join('/');
 }
 
+function normalizeAntigravityInput(parsed) {
+  const name = parsed.toolCall.name;
+  const args = parsed.toolCall.args || {};
+  const filePath = args.Path;
+  if (name === 'write_file') {
+    return {
+      mode: 'antigravity',
+      cwd: parsed.cwd || null,
+      toolName: 'Write',
+      toolInput: {
+        file_path: filePath,
+        content: args.Content || '',
+        append: Boolean(args.Append),
+      },
+    };
+  }
+  if (name === 'edit_file') {
+    if (Array.isArray(args.Edits)) {
+      return {
+        mode: 'antigravity',
+        cwd: parsed.cwd || null,
+        toolName: 'MultiEdit',
+        toolInput: {
+          file_path: filePath,
+          edits: args.Edits.map((e) => ({
+            old_string: e.Target || '',
+            new_string: e.Replacement || '',
+            replace_all: true,
+          })),
+        },
+      };
+    }
+    return {
+      mode: 'antigravity',
+      cwd: parsed.cwd || null,
+      toolName: 'Edit',
+      toolInput: {
+        file_path: filePath,
+        old_string: args.Target || '',
+        new_string: args.Replacement || '',
+        replace_all: true,
+      },
+    };
+  }
+  return {
+    mode: 'antigravity',
+    cwd: parsed.cwd || null,
+    toolName: name,
+    toolInput: { file_path: filePath },
+  };
+}
+
 function readInput() {
   let raw = '';
   try {
@@ -41,7 +93,12 @@ function readInput() {
   } catch (_) {
     return null;
   }
+  if (parsed && parsed.toolCall) {
+    return normalizeAntigravityInput(parsed);
+  }
   return {
+    mode: 'claude',
+    cwd: parsed.cwd || null,
     toolName: parsed.tool_name,
     toolInput: parsed.tool_input || {},
   };
@@ -137,7 +194,9 @@ function applyEdit(content, edit) {
 }
 
 function computePostEditContent(currentContent, toolName, toolInput) {
-  if (toolName === 'Write') return toolInput.content || '';
+  if (toolName === 'Write') {
+    return toolInput.append ? currentContent + (toolInput.content || '') : toolInput.content || '';
+  }
   if (toolName === 'Edit') return applyEdit(currentContent, toolInput);
   if (toolName === 'MultiEdit') {
     let content = currentContent;
@@ -193,12 +252,28 @@ function amendmentHasSameDayEntry(amendmentsText, articleId, today) {
   return false;
 }
 
+function denyAndExit(mode, reason) {
+  if (mode === 'antigravity') {
+    process.stdout.write(JSON.stringify({ decision: 'deny', reason }) + '\n');
+    process.exit(0);
+  }
+  process.stderr.write(reason + '\n');
+  process.exit(2);
+}
+
+function allowAndExit(mode) {
+  if (mode === 'antigravity') {
+    process.stdout.write('{}\n');
+  }
+  process.exit(0);
+}
+
 function main() {
   const input = readInput();
   if (!input) process.exit(0);
-  const projectRoot = resolveProjectRoot();
-  if (!projectRoot) process.exit(0);
-  if (!input.toolInput.file_path) process.exit(0);
+  const projectRoot = resolveProjectRoot(input.cwd);
+  if (!projectRoot) allowAndExit(input.mode);
+  if (!input.toolInput.file_path) allowAndExit(input.mode);
 
   const constitutionPath = path.join(projectRoot, 'CONSTITUTION.md');
   const constitutionText = fs.readFileSync(constitutionPath, 'utf8');
@@ -209,7 +284,7 @@ function main() {
     const preMap = splitArticles(constitutionText);
     const postMap = splitArticles(postContent);
     const changed = [...diffChangedArticleIds(preMap, postMap)];
-    if (changed.length === 0) process.exit(0);
+    if (changed.length === 0) allowAndExit(input.mode);
 
     const amendmentsPath = path.join(projectRoot, 'AMENDMENTS.md');
     const amendmentsText = fs.existsSync(amendmentsPath)
@@ -218,13 +293,13 @@ function main() {
     const today = todayStr();
     const missing = changed.filter((id) => !amendmentHasSameDayEntry(amendmentsText, id, today));
     if (missing.length > 0) {
-      process.stderr.write(
+      denyAndExit(
+        input.mode,
         `Constitutional self-edit blocked: ${missing.join(', ')} changed in CONSTITUTION.md with ` +
-          `no matching same-day entry in AMENDMENTS.md. Log the Amendment first.\n`
+          `no matching same-day entry in AMENDMENTS.md. Log the Amendment first.`
       );
-      process.exit(2);
     }
-    process.exit(0);
+    allowAndExit(input.mode);
   }
 
   const relativeFilePath = toPosix(path.relative(projectRoot, filePath));
@@ -232,13 +307,13 @@ function main() {
   const editedTexts = getEditedTexts(input.toolName, input.toolInput);
   const violation = checkForbiddenPatterns(rows, relativeFilePath, editedTexts);
   if (violation) {
-    process.stderr.write(
+    denyAndExit(
+      input.mode,
       `Constitutional Conflict Detected: ${violation.violates} forbids "${violation.pattern}". ` +
-        `Use the amendment process (constitution-keeper skill) instead of editing around the rule.\n`
+        `Use the amendment process (constitution-keeper skill) instead of editing around the rule.`
     );
-    process.exit(2);
   }
-  process.exit(0);
+  allowAndExit(input.mode);
 }
 
 module.exports = {

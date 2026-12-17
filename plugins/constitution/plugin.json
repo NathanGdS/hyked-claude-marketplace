@@ -1,0 +1,17 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "hyked-constitution",
+  "displayName": "Hyked Constitution",
+  "version": "0.2.0",
+  "description": "Bootstrap and enforce a per-project CONSTITUTION.md: a deterministic hook blocks clear-cut rule violations and silent self-edits, while skills handle nuanced judgment calls and amendments.",
+  "suggestedPrompts": [
+    "/constitution-init",
+    "/constitution-keeper"
+  ],
+  "author": {
+    "name": "Nathan G. Santos"
+  },
+  "repository": "https://github.com/NathanGdS/hyked-claude-marketplace",
+  "license": "MIT",
+  "keywords": ["constitution", "governance", "compliance", "hooks", "amendments"]
+}

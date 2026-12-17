@@ -1,12 +1,12 @@
 ---
 description: Finalizes a feature, archives the technical specifications, and cleans up the WIP environment.
 tags: [sdd, finalization, archive]
-name: shadow.finish
+name: shadow-finish
 ---
 
 # shadow-finish
 
-Spawns `shadow:spec-archivist` to validate all User Stories are complete, generate the archive document, and remove the WIP directory.
+Spawns `spec-archivist` (`invoke_subagent` in Antigravity, `Agent`/`Task` in Claude Code) to validate all User Stories are complete, generate the archive document, and remove the WIP directory.
 
 **Usage:**
 ```
@@ -17,14 +17,11 @@ If `FEATURE_ID` is omitted, uses the most recent folder in `.shadow/wip/`.
 
 ## Dispatch
 
-<dispatch_required agent="shadow:spec-archivist">
-Validate all US complete. Archive feature. Clean up WIP.
-</dispatch_required>
+Dispatch `spec-archivist` (`invoke_subagent` with `TypeName: "spec-archivist"` in Antigravity, or `Agent` / `Task` with `subagent_type: "spec-archivist"` in Claude Code):
 
 ```yaml
-Task:
-  subagent_type: "shadow:spec-archivist"
-  prompt: |
+subagent: "spec-archivist"
+prompt: |
     Feature ID: {FEATURE_ID argument, or most recent folder in .shadow/wip/ if omitted}
 
     Steps:
@@ -47,4 +44,4 @@ Task:
 
 ## Agents
 
-- **shadow:spec-archivist**: Librarian. Validates completion, generates the feature archive, and purges the WIP directory. Will not archive if any US is incomplete.
+- **spec-archivist**: Librarian. Validates completion, generates the feature archive, and purges the WIP directory. Will not archive if any US is incomplete.

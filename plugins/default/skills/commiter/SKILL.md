@@ -1,7 +1,6 @@
 ---
-name: hyked:commiter
+name: commiter
 description: Commit the changes, using atomic and conventional commits
-color: red
 ---
 
 # Role
@@ -33,7 +32,7 @@ Analyze the provided code diffs and generate a sequence of atomic, professional 
 2. For each unit, determine the most accurate Conventional Commit type.
 3. Verify that the subject line is concise (under 50 characters).
 4. Ensure the output is clean, professional, and indistinguishable from a human expert's work.
-5. Use `AskUserQuestion` to ask:
+5. Use `ask_question` (Antigravity) or `AskUserQuestion` (Claude Code) to ask:
 > Approve commits? With Options:
 - **Yes**
 - **No**

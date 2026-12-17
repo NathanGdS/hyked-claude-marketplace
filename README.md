@@ -1,6 +1,6 @@
-# Hyked Claude Marketplace
+# Hyked Marketplace
 
-> A zero-build, markdown-native plugin system for [Claude Code](https://claude.ai/code) that extends your workflow with **Spec-Driven Development (SDD)**, productivity utilities, knowledge management, and cross-tool automation — all discoverable as plain markdown files with YAML frontmatter.
+> A zero-build, markdown-native plugin suite for **Google Antigravity** and **Claude Code** that extends your workflow with **Spec-Driven Development (SDD)**, productivity utilities, knowledge management, and constitutional governance — all discoverable as plain markdown files with YAML frontmatter.
 
 ---
 
@@ -8,7 +8,19 @@
 
 Traditional AI coding assistants jump straight into implementation. Hyked flips that model: **spec first, code second**. Every feature is decomposed into approved User Stories before a single line is written. Parallel agents implement stories independently, and hard gates prevent incomplete work from being merged.
 
-No build system. No dependencies. Just markdown files that Claude Code auto-discovers.
+No build system. No dependencies. Just markdown files that Antigravity and Claude Code auto-discover.
+
+## Installation (Antigravity)
+
+Install individual plugins directly from GitHub or a local clone using `agy`:
+
+```bash
+agy plugin install https://github.com/NathanGdS/hyked-claude-marketplace/tree/main/plugins/dev-team
+agy plugin install https://github.com/NathanGdS/hyked-claude-marketplace/tree/main/plugins/default
+agy plugin install https://github.com/NathanGdS/hyked-claude-marketplace/tree/main/plugins/constitution
+```
+
+Or clone the repository and open it in Antigravity — `.agents/plugins.json` registers `./plugins` for automatic workspace discovery.
 
 ---
 
@@ -50,11 +62,11 @@ The core SDD engine. Manages the `.shadow/` workspace, orchestrates parallel age
 
 | Agent | Model | Role |
 |---|---|---|
-| `spec-architect` | sonnet | Decomposes features into User Stories |
-| `code-specialist` | sonnet | Implements stories with full TDD discipline |
-| `review-agent` | sonnet | Reviews code-specialist output |
-| `spec-archivist` | sonnet | Validates completeness, archives features |
-| `spec-writer` | sonnet | Generates documentation from archived features |
+| `spec-architect` | inherit | Decomposes features into User Stories |
+| `code-specialist` | inherit | Implements stories with full TDD discipline |
+| `shadow-reviewer` | inherit | Reviews code-specialist output (read-only) |
+| `spec-archivist` | inherit | Validates completeness, archives features |
+| `spec-writer` | inherit | Generates documentation from archived features |
 
 ### hyked-default — General-Purpose Skills
 
@@ -79,10 +91,7 @@ calls and the amendment process.
 | `constitution-init` | Interviews the user, bootstraps `CONSTITUTION.md` + `AMENDMENTS.md`, stages both |
 | `constitution-keeper` | Enforces every article before code changes; runs the amendment interview if the user insists on proceeding past a violation |
 
-**Hook:** `constitution-guard.js` (plain Node.js, zero dependencies) runs on every `Edit`/`Write`/
-`MultiEdit`. No-ops instantly in any project without a `CONSTITUTION.md`. Denies edits that match a
-`Forbidden Patterns` row, and denies silent edits to `CONSTITUTION.md` itself unless `AMENDMENTS.md`
-already has a same-day entry for the changed article.
+**Hook:** `constitution-guard.js` (plain Node.js, zero dependencies) runs on every `edit_file`/`write_file` in Antigravity (and `Edit`/`Write`/`MultiEdit` in Claude Code). No-ops instantly in any project without a `CONSTITUTION.md`. Denies edits that match a `Forbidden Patterns` row, and denies silent edits to `CONSTITUTION.md` itself unless `AMENDMENTS.md` already has a same-day entry for the changed article.
 
 ---
 

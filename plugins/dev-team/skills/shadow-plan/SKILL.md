@@ -1,12 +1,12 @@
 ---
 description: Initiates the Spec-Driven Development flow by planning features and setting up the .shadow structure.
 tags: [sdd, planning, spec]
-name: shadow.plan
+name: shadow-plan
 ---
 
 # shadow-plan
 
-Spawns `shadow:spec-architect` to decompose the feature into User Stories, run the approval cycle, and write the `.shadow/wip/` structure.
+Spawns `spec-architect` (`invoke_subagent` in Antigravity, `Agent`/`Task` in Claude Code) to decompose the feature into User Stories, run the approval cycle, and write the `.shadow/wip/` structure.
 
 **Usage:**
 ```
@@ -15,14 +15,11 @@ Spawns `shadow:spec-architect` to decompose the feature into User Stories, run t
 
 ## Dispatch
 
-<dispatch_required agent="shadow:spec-architect">
-Decompose feature request into User Stories. Run approval cycle. Write .shadow/wip/ structure on approval.
-</dispatch_required>
+Dispatch `spec-architect` (`invoke_subagent` with `TypeName: "spec-architect"` in Antigravity, or `Agent` / `Task` with `subagent_type: "spec-architect"` in Claude Code):
 
 ```yaml
-Task:
-  subagent_type: "shadow:spec-architect"
-  prompt: |
+subagent: "spec-architect"
+prompt: |
     Feature: {feature name from invocation argument}
     Description: {value of --desc flag}
 
@@ -68,4 +65,4 @@ Task:
 
 ## Agents
 
-- **shadow:spec-architect**: Lead architect. Decomposes feature requests into atomic User Stories, runs the approval cycle, and writes the `.shadow/wip/` structure post-approval.
+- **spec-architect**: Lead architect. Decomposes feature requests into atomic User Stories, runs the approval cycle, and writes the `.shadow/wip/` structure post-approval.

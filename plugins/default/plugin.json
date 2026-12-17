@@ -1,0 +1,18 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "hyked-default",
+  "displayName": "Hyked Default",
+  "version": "0.2.0",
+  "description": "General-purpose Hyked skills: atomic commits, Obsidian notes, TDD skill creation/testing, and PRD generation.",
+  "suggestedPrompts": [
+    "/commiter",
+    "/write-prd",
+    "/obsidian-note"
+  ],
+  "author": {
+    "name": "Nathan G. Santos"
+  },
+  "repository": "https://github.com/NathanGdS/hyked-claude-marketplace",
+  "license": "MIT",
+  "keywords": ["obsidian", "notes", "knowledge", "productivity", "markdown", "prd", "commits", "skills"]
+}
