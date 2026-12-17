@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "hyked-dev",
   "displayName": "Hyked Dev",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Spec-Driven Development toolkit: plan, execute, and finalize features using a structured .shadow workflow with parallel worker agents.",
   "suggestedPrompts": [
     "/shadow-plan \"Feature Name\" --desc=\"Describe the feature\"",
