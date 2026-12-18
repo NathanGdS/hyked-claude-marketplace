@@ -1,134 +1,117 @@
 ---
-description: Executes the implementation of a WIP feature by orchestrating parallel worker agents. Use when the user invokes /shadow-run or wants to implement pending user stories from the active .shadow/wip/ feature. Spawns code-specialist agents directly (visible progress), routes each to shadow-reviewer, then verifies the build.
-tags: [sdd, execution, implementation]
 name: shadow-run
+description: |
+  Implements the pending User Stories of a feature in .shadow/wip/, with parallel workers or a single agent, reviews the result and runs the full test suite.
+  Use when the user invokes /shadow-run, or wants a planned shadow feature implemented or resumed.
+tags: [sdd, execution, implementation]
 ---
 
 # shadow-run
 
-Orchestrates the full implementation of the active WIP feature. You — not a middleman agent — drive every step so the user sees progress in real time.
-
-## Phase 1: Find and announce the target
-
-1. If a FEATURE_ID argument was given, use `.shadow/wip/<FEATURE_ID>-*/`. Otherwise use the most recent folder in `.shadow/wip/`.
-2. Parse `--parallel=N` from the invocation arguments (default: `2`, max: `5`). If N > 5, use 5 and warn the user: `⚠️  --parallel capped at 5 (requested N). Using 5.`
-3. Read `root.md` — collect every US entry. Separate into:
-   - **pending** (`[ ]`) — needs implementation
-   - **done** (`[x]` or `[~]`) — already completed or blocked; skip entirely, do not re-read their specs
-4. **Do not read any spec files yet.** Specs are loaded lazily in Phase 2, one batch at a time.
-5. Create the results directory: `.shadow/wip/<feature-id>/results/` (if it doesn't exist).
-6. **Tell the user** upfront:
-   ```
-   Feature: 0015-diff-viewer
-   Pending: US-3, US-4, US-5   (US-1, US-2 already done — skipping)
-   Parallel workers: 2
-   Starting implementation...
-   ```
-
-## Phase 2: Implement in batches
-
-For each batch of N pending stories:
-
-1. **Read the spec files for this batch only** (`spec/US-N.md` for each story in the batch). Do not read specs for future batches yet.
-2. Spawn `code-specialist` subagents in parallel (`invoke_subagent` with `TypeName: "code-specialist"` in Antigravity, or `Agent` with `subagent_type: "code-specialist"` in Claude Code — one call per story in the batch). Each agent receives:
-   - The full path to the WIP folder
-   - Its specific US-*.md content (full text)
-   - The project's tech stack (read from `README.md`, `AGENTS.md`, `GEMINI.md`, or `CLAUDE.md` if present)
-   - The results output path: `.shadow/wip/<feature>/results/US-N.json`
-   - **Instruction to save a compact result file** (see format below) and return only a one-line summary
-
-3. After spawning, tell the user:
-   ```
-   Batch 1/3 — Spawned: US-3, US-4
-   Waiting for results...
-   ```
-
-### code-specialist result file format
-
-Each specialist must write this JSON to `.shadow/wip/<feature>/results/US-N.json` before returning:
-
-```json
-{
-  "us": "US-3",
-  "status": "done",
-  "files_changed": ["db/environments.go", "db/environments_test.go"],
-  "notes": "Added is_secret column read; decrypt on load. go test ./db/... passes."
-}
-```
-
-- `status`: `"done"` or `"needs_review_attention"` (flag anything the reviewer should scrutinize closely)
-- `files_changed`: list of modified/created file paths — no code, no diffs
-- `notes`: one or two sentences max — only things the orchestrator or reviewer must know
-
-**The specialist must not return code, diffs, or file contents in its reply to the orchestrator.** All detail lives on disk.
-
-**Do not implement any code yourself.** Your role is orchestration and narration.
-
-## Phase 3: Route each result to shadow-reviewer
-
-As `code-specialist` subagents complete, immediately read their result file (`.shadow/wip/<feature>/results/US-N.json`) and spawn a `shadow-reviewer` subagent (`invoke_subagent` with `TypeName: "shadow-reviewer"` in Antigravity, or `Agent` with `subagent_type: "shadow-reviewer"` in Claude Code):
+You coordinate in this session. Workers write the code, reviewers read it, and only you edit `root.md`.
 
 ```
-US-3 complete — routing to shadow-reviewer...
+/shadow-run [FEATURE_ID] [--mode=parallel|single] [--parallel=N]
 ```
 
-Spawn each `shadow-reviewer` with:
-- The US-*.md spec (acceptance criteria) — re-read from disk now if needed
-- The result JSON (compact, just loaded)
-- Instruction to read the actual changed files from disk as needed, and return either `PASS` or `FAIL` with actionable feedback
+`N` is the number of workers at the same time: default 2, maximum 5.
 
-You can batch `shadow-reviewer` subagents for stories that completed around the same time — no need to wait for every specialist before starting any reviews.
+**MUST read first:** [shadow-contract.md](../../references/shadow-contract.md). It defines the files, queues, mode, size and resume rules.
 
-## Phase 4: Announce each review outcome and update root.md immediately
+## 1. Prepare
 
-As each `shadow-reviewer` returns, immediately:
+1. Find the feature in `.shadow/wip/`. No ID and more than one feature: ask which one.
+2. **Old format:** if the folder has `spec_state.json` or `spec/root.md`, STOP. Start no agent and change no file. Tell the user that it came from a version before 0.3.0, and that they can finish it with that version or plan it again with `/shadow-plan`.
+3. Read `root.md` and the specs of the `[ ]` stories, and apply the **Resume** table. No `[ ]` left: skip to step 5, because the last run may have stopped before the full test suite.
+4. Files of those stories with uncommitted changes: STOP and ask. They may be the user's work or the rest of an interrupted run.
+5. On `main` or `master`, create `feature/<ID>-<slug>`.
+6. If `Base` is `unset`, write the current commit there.
 
-1. Report to the user:
-   ```
-   US-3: PASS
-   US-1: FAIL — toggleDiffSelection does not handle the FIFO replacement case (3rd entry should displace oldest, not newest)
-   ```
+## 2. Queues and mode
 
-2. **Update `root.md` right away** for that story — don't wait for all stories to finish. This makes the run resilient to interruptions: if something stops mid-run, completed stories stay marked.
-   - `[x]` for PASS
-   - `[~]` for BLOCKED (after 2 failed retries)
-   - Leave `[ ]` only for stories not yet attempted
+Build the queues from the `[ ]` stories. Choose the mode in this order:
 
-For any `FAIL`: spawn `code-specialist` again with the reviewer's feedback appended, then re-route to `shadow-reviewer`. Cap at 2 retries per story. If a story still fails after 2 attempts, mark it as `BLOCKED` in root.md immediately and move on.
+1. the `--mode` flag;
+2. `Mode` already set in `root.md`;
+3. one queue: `single`, say so and go on;
+4. otherwise ask, with the recommendation from the contract:
 
-## Phase 5: Verify and report
+> "There are 2 independent queues: US-1 → US-2 → US-3 and US-4 → US-5. How do you want to run it?
+> **Parallel** (recommended): 2 workers, finishes sooner.
+> **Single agent:** one worker at a time, in order. Similar cost, slower, easier to follow."
 
-Run these commands and show the user the actual output — do not summarize fabricated results:
+Write the choice to `Mode`.
 
-```bash
-# Discover and run the project's build command (check Makefile, package.json, or README.md)
-# Discover and run the project's test suite
-git diff --stat HEAD
+## 3. Dispatch the workers
+
+- **Parallel:** one worker per queue, up to `N`, all in the same message. Start the next queue when one ends.
+- **Single:** one worker at a time, through the queues in order.
+- **At most 3 stories per worker.** Skip those that already have a `done` result: they go straight to review. A new worker takes the next block. In single mode, prefer to switch where a queue ends.
+
+| Role | Claude Code `Agent` | Model in Claude Code |
+|---|---|---|
+| Worker | `hyked-dev:code-specialist` | `sonnet` |
+| Reviewer | `hyked-dev:shadow-reviewer` | `sonnet`; `opus` if any story in the diff is `Risk: high` |
+| Last attempt | `hyked-dev:code-specialist` | `opus` |
+
+MUST pass `model` in every Claude Code call; without it the agent inherits the model of this session, which usually costs more. In Antigravity, use `invoke_subagent` with the same names without `hyked-dev:` and no model.
+
+The worker prompt has only:
+
+```
+Feature folder: <absolute path of wip/ID-slug>
+Stories, in order: US-1, US-2, US-3
+References folder: <absolute path of this plugin's references/>
+Result format: "results/US-N.json" in <references>/shadow-contract.md
+Already done, do not redo: <stories or none>
 ```
 
-Then give the user a final summary:
+FORBIDDEN: pasting specs or code in the prompt. The worker reads them from disk.
+
+Tell the user which workers started and with which stories. Then wait for their notifications; do not poll, and do not do their work meanwhile.
+
+## 4. Review
+
+When a worker ends, read its result files. Mark `blocked` stories `[~]` and do not start stories that depend on them. Review when the queue has no story left to run.
+
+No finished story: nothing to review. Otherwise, write their diff to `results/review-<n>.diff`:
 
 ```
-## Run complete — 0015-diff-viewer
-
-Stories:  8 passed, 0 blocked
-Build:    PASS
-Tests:    122 passed, 2 pre-existing failures
-
-Files changed:
-  modified  frontend/src/store/historyStore.ts        (+42 -3)
-  new       frontend/src/hooks/useDiff.ts             (+98)
-  new       frontend/src/components/DiffViewer.tsx    (+187)
-  ...
+git diff <Base>..HEAD -- <files_changed of those stories>
 ```
 
-## Notes
+- **Parallel:** one reviewer per queue, as soon as that queue ends.
+- **Single:** one reviewer, after the last worker.
+- **`small` feature:** no reviewer. Read the diff yourself against the spec, with the criteria in [shadow-reviewer.md](../../agents/shadow-reviewer.md).
 
-- Spawn `code-specialist` subagents in batches of N per the `--parallel` value. Each batch goes out in one turn.
-- **Never implement code yourself** — your value is in orchestration, visibility, and verification.
-- **Lazy-load specs**: only read `spec/US-N.md` for the current batch, not all specs upfront.
-- **Keep the orchestrator context lean**: all implementation detail lives in result files on disk. Read only the compact JSON when routing to `shadow-reviewer`.
-- **Skip completed stories**: stories already marked `[x]` or `[~]` in root.md are never re-processed, even if the run is resumed in a new context window.
-- Update root.md immediately as each story resolves — don't batch it to the end. Resilience depends on this.
-- The build/test verification in Phase 5 is non-negotiable: it is the only evidence the user has that the implementation actually works.
-- If the WIP folder has no pending stories (`[ ]`), tell the user and exit — nothing to do.
+The reviewer gets paths only: the diff, the specs, the result files and `root.md`.
+
+**PASS:** mark the stories `[x]` at once and pass on the minor findings in the summary.
+
+**FAIL:** mark `[x]` the stories without critical or important findings. For the others:
+
+1. Send the findings to the **same worker** that wrote the story: `SendMessage` in Claude Code, `send_message` in Antigravity. It already has the context. If it can no longer be reached, start a new one with the findings and the story.
+2. Send the same reviewer only the correction: `git diff <last reviewed commit>..HEAD -- <files>`.
+3. Still failing after 2 rounds: one new worker on the last-attempt model, then one more review.
+4. Still failing: mark `[~]` and tell the user the reason. Its commits stay; the user decides what to do with them.
+
+## 5. Verify everything
+
+With no worker running, run the project's build and full test suite, and show the real output. In a `large` feature, also check that what each queue produces matches what the others consume.
+
+A failure goes back to the worker that owns the file, under the same limits as step 4. A failure that already existed at `Base`: say so and do not fix it.
+
+## 6. Report
+
+Stories approved and blocked, commits, build and test results, shortcuts taken, minor findings. Next command: `/shadow-finish <ID>`, or what is needed to unblock.
+
+## Anti-Rationalization Table
+
+| Rationalization | Why It's Wrong | Required Action |
+|---|---|---|
+| "I'll fix it myself, it's quick" | You would fill this context and skip the review | Send it to the worker |
+| "The correction is small, no need to review it" | Corrections break things too | Send the correction diff to the reviewer |
+| "One worker per story is safer" | Each one rereads the project, which is the main waste | One worker per queue |
+| "The worker said the tests pass" | It ran only its own tests | Run the full suite |
+| "I'll update root.md at the end" | An interruption loses the state | Update it after each verdict |
+| "The user seems to want parallel, I won't ask" | The choice changes time and how easy it is to follow | Ask when there is more than one queue |

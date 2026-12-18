@@ -6,7 +6,7 @@
 
 ## Why This Exists
 
-Traditional AI coding assistants jump straight into implementation. Hyked flips that model: **spec first, code second**. Every feature is decomposed into approved User Stories before a single line is written. Parallel agents implement stories independently, and hard gates prevent incomplete work from being merged.
+Traditional AI coding assistants jump straight into implementation. Hyked flips that model: **spec first, code second**. Every feature is decomposed into approved User Stories before a single line is written. Worker agents implement the stories, a separate reviewer checks them, and hard gates prevent incomplete work from being merged.
 
 No build system. No dependencies. Just markdown files that Antigravity and Claude Code auto-discover.
 
@@ -27,17 +27,21 @@ Or clone the repository and open it in Antigravity — `.agents/plugins.json` re
 ## Quick Start
 
 ```
+/shadow-code "Add user authentication" --desc="OAuth2 login with Google and GitHub"
+```
+
+It plans the feature, asks for one approval, implements, reviews and archives. To resume an interrupted feature: `/shadow-code 0003`.
+
+To control each step yourself:
+
+```
 /shadow-plan "Add user authentication" --desc="OAuth2 login with Google and GitHub"
-/shadow-run                          # runs stories in parallel (default: 2 workers)
-/shadow-finish                       # validates + archives
+/shadow-run                          # asks: parallel workers or a single agent
+/shadow-finish                       # checks every story and archives
 /shadow-docs                         # generates Mermaid flow diagrams
 ```
 
-### If you are doing a small feature
-
-```
-/shadow-nano "Add user authentication" --desc="OAuth2 login with Google and GitHub"
-```
+> Migrating from 0.2.0: `/shadow-nano` is now `/shadow-code`, and the files in `.shadow/wip/` changed format. Finish open features before updating. Archived features keep working.
 
 ---
 
@@ -51,22 +55,24 @@ The core SDD engine. Manages the `.shadow/` workspace, orchestrates parallel age
 
 | Command | What It Does |
 |---|---|
-| `/shadow-plan` | Decomposes a feature into User Stories, writes the spec, requires approval |
-| `/shadow-run` | Spawns parallel `code-specialist` agents per story batch |
-| `/shadow-finish` | Validates all stories are `[x]`, archives to `features/`, deletes `wip/` |
-| `/shadow-docs` | Reads archived feature + changed files, generates Mermaid flow docs |
-| `/shadow-nano` | Runs Plan → Run → Finish in sequence |
+| `/shadow-code` | Runs plan, run and finish in one command, with one approval. Also resumes by ID |
+| `/shadow-plan` | Researches the code, splits the feature into User Stories and writes the specs after approval |
+| `/shadow-run` | Implements the stories with parallel workers or a single agent, reviews them and runs the full suite |
+| `/shadow-finish` | Requires every story `[x]`, archives to `features/`, deletes `wip/` |
+| `/shadow-docs` | Reads the archive and the changed files, generates Mermaid flow docs |
 | `/tdd` | Enforces red-green-refactor discipline |
 
 **Agents:**
 
-| Agent | Model | Role |
+| Agent | Model in Claude Code | Role |
 |---|---|---|
-| `spec-architect` | inherit | Decomposes features into User Stories |
-| `code-specialist` | inherit | Implements stories with full TDD discipline |
-| `shadow-reviewer` | inherit | Reviews code-specialist output (read-only) |
-| `spec-archivist` | inherit | Validates completeness, archives features |
-| `spec-writer` | inherit | Generates documentation from archived features |
+| `code-specialist` | sonnet (opus on the last attempt) | Implements a queue of up to 3 related stories with TDD |
+| `shadow-reviewer` | sonnet (opus for high-risk stories) | Reviews the diff of a queue, read-only |
+| `spec-writer` | sonnet | Writes documentation from an archived feature |
+
+The skill sets the model in each call. The agent files keep `model: inherit`, which is what Antigravity uses.
+
+**How stories are split:** stories that depend on each other or change the same file form a queue. Each worker takes a queue, so it reads the code once. Small features use one worker, and the session reviews the result.
 
 ### hyked-default — General-Purpose Skills
 
@@ -101,21 +107,23 @@ Created at runtime, never committed. Tracks feature lifecycle:
 
 ```
 .shadow/
-├── counter                          ← 4-digit ID counter (e.g. "0003")
+├── counter                          ← last ID used, e.g. "0003"
 ├── wip/
 │   └── 0003-feature-name/
+│       ├── root.md                  ← context, mode and story status
 │       ├── spec/
-│       │   ├── root.md             ← [ ] US-1, [ ] US-2, ... (progress tracker)
-│       │   ├── US-1.md             ← User Story 1 spec
-│       │   └── US-2.md             ← User Story 2 spec
+│       │   ├── US-1.md
+│       │   └── US-2.md
 │       └── results/
-│           ├── US-1.json           ← code-specialist output + review status
+│           ├── US-1.json            ← written by code-specialist
 │           └── US-2.json
 └── features/
-    └── 0003-feature-name.md        ← archived post-finish
+    └── 0003-feature-name.md         ← archived by shadow-finish
 ```
 
-**Hard Gate:** `shadow-finish` will refuse to archive if any `[ ]` (unchecked) checkbox remains in `root.md`.
+**Hard Gate:** `shadow-finish` refuses to archive while any story in `root.md` is pending (`[ ]`) or blocked (`[~]`).
+
+File formats, IDs and queue rules are in [shadow-contract.md](plugins/dev-team/references/shadow-contract.md).
 
 ---
 
@@ -135,23 +143,22 @@ Created at runtime, never committed. Tracks feature lifecycle:
 │   │       └── write-prd/
 │   └── dev-team/                     ← hyked-dev plugin
 │       ├── skills/
+│       │   ├── shadow-code/
 │       │   ├── shadow-plan/
 │       │   ├── shadow-run/
 │       │   ├── shadow-finish/
 │       │   ├── shadow-docs/
-│       │   ├── shadow-nano/
 │       │   └── tdd/
 │       ├── references/               ← Shared reference docs for agents
+│       │   ├── shadow-contract.md    ← State, IDs, queues and modes
 │       │   ├── tests.md
 │       │   ├── mocking.md
 │       │   ├── refactoring.md
 │       │   ├── interface-design.md
 │       │   └── deep-modules.md
 │       └── agents/
-│           ├── spec-architect.md
 │           ├── code-specialist.md
-│           ├── review-agent.md
-│           ├── spec-archivist.md
+│           ├── shadow-reviewer.md
 │           └── spec-writer.md
 │   └── constitution/                 ← hyked-constitution plugin
 │       ├── skills/
@@ -161,6 +168,7 @@ Created at runtime, never committed. Tracks feature lifecycle:
 │           ├── hooks.json
 │           ├── constitution-guard.js
 │           └── __tests__/
+├── evals/                            ← Free checks for the shadow skills
 ├── CLAUDE.md                         ← Development conventions
 └── README.md
 ```
@@ -173,7 +181,7 @@ Created at runtime, never committed. Tracks feature lifecycle:
 2. Add YAML frontmatter:
    ```yaml
    ---
-   name: {namespace}:{skill-name}   # hyked: or shadow.
+   name: {skill-name}               # same as the folder
    description: |
      What it does and when to trigger
    tags: [tag1, tag2]
@@ -191,11 +199,12 @@ Create `plugins/{plugin}/agents/{name}.md` with frontmatter:
 
 ```yaml
 ---
-name: shadow:{agent-name}
+name: {agent-name}     # same as the file
 description: What this agent does
-model: sonnet          # sonnet | haiku | opus
-color: blue
-memory: project
+model: inherit         # the skill picks the model in each call
+subagent: true
+mainAgent: false
+commandExecutionPolicy: sandbox
 ---
 ```
 
@@ -213,7 +222,7 @@ Use enforcement language: MUST, STOP, FORBIDDEN, CANNOT, HARD GATE. Avoid: shoul
 - **Markdown-native** — skills and agents are plain `.md` files with YAML frontmatter
 - **Auto-discovery** — no registration needed beyond file placement
 - **Spec-first** — features are planned and approved before implementation
-- **Parallel execution** — stories run concurrently via worker agents
+- **Few agents, used well** — one worker per queue of related stories, one reviewer per queue
 - **Gated finalization** — incomplete work cannot be archived
 - **Zero build** — no compilation, no dependencies, no tooling
 

@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shadows: hoje e proposta</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --wall: #dfe3ee;
+    --wall-lit: #f3f5fa;
+    --shade: #bcc3d8;
+    --ink: #1f1b44;
+    --ink-soft: #4b4a70;
+    --lamp: #ffc93c;
+    --fault: #a8263f;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body {
+    background: var(--wall);
+    color: var(--ink);
+    font: 400 1.0625rem/1.55 "Schibsted Grotesk", "Segoe UI", sans-serif;
+  }
+  .wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+  h1, h2, h3 { line-height: 1.1; text-wrap: balance; }
+  h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 900; letter-spacing: -.02em; }
+  h3 { font-size: 1.2rem; font-weight: 700; }
+  code { font-family: Consolas, monospace; font-size: .92em; overflow-wrap: anywhere; }
+  section { padding-block: 4.5rem; }
+  .intro { max-width: 62ch; margin-top: .8rem; color: var(--ink-soft); }
+
+  /* Abertura: a palavra projeta a própria sombra */
+  .hero { background: var(--lamp); padding-block: 4rem 0; overflow: hidden; }
+  .hero .wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: 3rem; align-items: end; }
+  .cast { position: relative; font-size: clamp(4rem, 13vw, 10rem); font-weight: 900; letter-spacing: -.055em; line-height: .8; padding-bottom: .62em; }
+  .cast span { position: relative; z-index: 1; display: block; }
+  .cast::after {
+    content: "Shadow"; position: absolute; left: -.17em; top: .69em;
+    transform-origin: 0 0; transform: skewX(38deg) scaleY(-.72) translateY(-100%);
+    color: #d99a12; opacity: .75;
+  }
+  .hero p { max-width: 42ch; padding-bottom: 3.5rem; font-size: 1.2rem; line-height: 1.45; }
+
+  /* Fluxos */
+  .flows { display: grid; gap: 1.5rem; margin-top: 2.2rem; }
+  .flow { padding: 1.8rem; }
+  .flow.now { background: var(--shade); }
+  .flow.next { background: var(--wall-lit); }
+  .flow > p { margin-top: .35rem; max-width: 68ch; }
+  .lane { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 1.6rem; margin-top: 1.3rem; }
+  .node { position: relative; padding: .85rem 1rem; min-width: 0; }
+  .node b { display: block; font-size: 1.08rem; }
+  .node span { display: block; font-size: .94rem; line-height: 1.4; }
+  .node + .node::before { content: ""; position: absolute; left: -1.6rem; top: 50%; width: 1.6rem; height: 3px; background: var(--ink); }
+  .now .node { background: #a3abc6; }
+  .next .node { background: var(--ink); color: #fff; }
+  .next .node + .node::before { background: var(--lamp); }
+  .break { display: flex; align-items: center; gap: 1rem; margin-top: 1.3rem; color: var(--fault); font-weight: 700; }
+  .break::before, .break::after { content: ""; flex: 1; border-top: 3px dashed currentColor; }
+  .flow > .nano { margin-top: .8rem; padding: .75rem 1rem; background: var(--lamp); width: calc((100% - 4.8rem) * .75 + 3.2rem); max-width: none; }
+
+  /* Comparação */
+  table { width: 100%; border-collapse: collapse; margin-top: 2.2rem; }
+  th, td { text-align: left; vertical-align: top; padding: 1.15rem 1.2rem; }
+  thead th { font-size: 1.1rem; }
+  thead th:first-child { padding-left: 0; }
+  tbody tr { border-top: 6px solid var(--wall); }
+  tbody th { width: 17%; padding-left: 0; font-weight: 700; }
+  .c-now { background: var(--shade); width: 36%; }
+  .c-next { background: var(--wall-lit); }
+  .from { display: block; margin-top: .5rem; font-size: .92rem; color: var(--ink-soft); }
+
+  /* Tamanhos */
+  .dark { background: var(--ink); color: #fff; }
+  .dark .intro { color: #cfd0ea; }
+  .sizes { display: grid; grid-template-columns: 1fr 1.5fr 2.1fr; gap: 1rem; margin-top: 2.2rem; align-items: end; }
+  .size { background: var(--lamp); color: var(--ink); padding: 1.4rem; }
+  .size p { margin-top: .4rem; }
+  .size ul { margin-top: .9rem; padding-left: 1.1rem; }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; }
+  .two ul { margin-top: 1.2rem; padding-left: 1.2rem; }
+  .two li + li, .order li + li { margin-top: .75rem; }
+
+  .order { margin-top: 1.8rem; padding-left: 1.5rem; max-width: 72ch; }
+  .order li::marker { font-weight: 900; }
+  .open { background: var(--lamp); }
+  .open ul { margin-top: 1.4rem; padding-left: 1.2rem; max-width: 72ch; }
+  .open li + li { margin-top: .75rem; }
+  a { color: inherit; }
+  a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  @media (max-width: 800px) {
+    section { padding-block: 3.2rem; }
+    .hero { padding-block: 3rem 0; }
+    .hero .wrap, .two, .sizes { grid-template-columns: 1fr; }
+    .hero .wrap { gap: 1rem; }
+    .hero p { padding-bottom: 2.5rem; }
+    .flow { padding: 1.2rem; }
+    .lane { grid-auto-flow: row; gap: 1.2rem; }
+    .flow > .nano { width: auto; }
+    .node + .node::before { left: 1.4rem; top: -1.2rem; width: 3px; height: 1.2rem; }
+    table, tbody, tr, th, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tbody tr { border: 0; margin-top: 1.8rem; }
+    tbody th, .c-now { width: auto; }
+    tbody th { padding: 0 0 .6rem; font-size: 1.2rem; }
+    td::before { content: attr(data-label); display: block; font-weight: 700; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1 class="cast" aria-label="Shadow"><span>Shadow</span></h1>
+    <p>O kit tem uma boa base, mas virou dois fluxos que não conversam. A proposta junta os dois, gasta modelo caro só onde precisa e melhora o plano e a revisão.</p>
+  </div>
+</header>
+
+<main>
+<section>
+  <div class="wrap">
+    <h2>De dois fluxos para um</h2>
+    <p class="intro">Hoje, uma feature iniciada pela nano não pode ser retomada pela run. Na proposta, a nano usa as mesmas etapas e o mesmo estado.</p>
+
+    <div class="flows">
+      <div class="flow now">
+        <h3>Hoje</h3>
+        <div class="lane">
+          <div class="node"><b>plan</b><span>Cria stories, sem pesquisa</span></div>
+          <div class="node"><b>run</b><span>Workers e revisor</span></div>
+          <div class="node"><b>finish</b><span>Arquiva</span></div>
+        </div>
+        <div class="break">estados incompatíveis</div>
+        <div class="lane">
+          <div class="node"><b>nano</b><span>Pesquisa, plano, execução e arquivo próprios, sem revisor e sem TDD</span></div>
+        </div>
+      </div>
+
+      <div class="flow next">
+        <h3>Proposta</h3>
+        <div class="lane">
+          <div class="node"><b>plan</b><span>Pesquisa, conversa, abordagens, stories</span></div>
+          <div class="node"><b>run</b><span>Worker, revisão por diff, revisão final</span></div>
+          <div class="node"><b>finish</b><span>Arquivo completo e atalhos pendentes</span></div>
+          <div class="node"><b>docs</b><span>Opcional, lê o arquivo</span></div>
+        </div>
+        <p class="nano"><strong>nano</strong> encadeia plan, run e finish. Não tem regras próprias.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>O que muda em cada parte</h2>
+    <table>
+      <thead><tr><th scope="col">Parte</th><th scope="col">Hoje</th><th scope="col">Proposta</th></tr></thead>
+      <tbody>
+        <tr>
+          <th scope="row">Entender o pedido</th>
+          <td class="c-now" data-label="Hoje">A plan vai direto para as stories. A aprovação fica num subagent, que não conversa direto com você.</td>
+          <td class="c-next" data-label="Proposta">A conversa acontece na sessão principal: lê o código, pergunta uma coisa por vez e mostra 2 ou 3 abordagens antes das stories.<span class="from">Inspirado no brainstorming</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Cortar escopo</th>
+          <td class="c-now" data-label="Hoje">Nada questiona se uma story é necessária.</td>
+          <td class="c-next" data-label="Proposta">Cada story responde “isso precisa existir?” antes de gastar um worker.<span class="from">Inspirado na ponytail</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Stories</th>
+          <td class="c-now" data-label="Hoje">Título, descrição e critérios. Às vezes os testes viram uma story separada.</td>
+          <td class="c-next" data-label="Proposta">Também declaram arquivos, dependências e interfaces. Os testes ficam na story do código que verificam.<span class="from">Inspirado na writing-plans</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Paralelismo</th>
+          <td class="c-now" data-label="Hoje">Lotes de 2 a 5 workers, sem checar se vão editar o mesmo arquivo.</td>
+          <td class="c-next" data-label="Proposta">Só rodam juntas as stories sem dependência e sem arquivo em comum. O resto vai em sequência.<span class="from">Evolução do que você já tem</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Escrever código</th>
+          <td class="c-now" data-label="Hoje">TDD completo para tudo na run. Nenhum TDD na nano.</td>
+          <td class="c-next" data-label="Proposta">Reusar o que existe no repo, depois a stdlib, depois uma dependência instalada, e só então código novo. TDD para lógica, dispensado em mudança trivial.<span class="from">Ponytail com o seu TDD</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Revisão</th>
+          <td class="c-now" data-label="Hoje">PASS ou FAIL, com cerca de 1 KB de instrução e sem receber o diff.</td>
+          <td class="c-next" data-label="Proposta">Recebe o diff e dá dois vereditos: cumpre a spec e tem qualidade. Todo achado traz <code>arquivo:linha</code>, gravidade e um caso concreto de falha.<span class="from">Superpowers e ponytail-review</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Modelos</th>
+          <td class="c-now" data-label="Hoje">Todos os agents herdam o modelo da sessão, até para arquivar.</td>
+          <td class="c-next" data-label="Proposta">A skill escolhe o modelo ao chamar cada agent: barato para arquivar, médio para implementar e revisar, forte para a revisão final. Os agents seguem com <code>inherit</code>, o que mantém o Antigravity funcionando.<span class="from">Inspirado no superpowers</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Estado e contador</th>
+          <td class="c-now" data-label="Hoje">Checkbox na run, JSON na nano. O contador é o próximo ID em uma e o último usado na outra.</td>
+          <td class="c-next" data-label="Proposta">Um formato só. O contador guarda sempre o último ID usado e é conferido com as pastas existentes.<span class="from">Correção interna</span></td>
+        </tr>
+        <tr>
+          <th scope="row">Arquivar</th>
+          <td class="c-now" data-label="Hoje">Título, data e stories. A lista de arquivos, que a docs usa, não é exigida. Story bloqueada não tem regra.</td>
+          <td class="c-next" data-label="Proposta">Inclui decisões, arquivos alterados e comentários <code>shortcut:</code> em aberto. Story bloqueada impede o finish.<span class="from">Ponytail-debt e correção interna</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="wrap">
+    <h2>O processo acompanha o tamanho</h2>
+    <p class="intro">Uma mudança pequena não deveria pagar o custo de uma grande. A plan sugere o tamanho e você pode trocar.</p>
+    <div class="sizes">
+      <div class="size"><h3>Pequena</h3><p>1 ou 2 arquivos, caminho óbvio.</p><ul><li>1 story</li><li>1 worker</li><li>1 revisão</li></ul></div>
+      <div class="size"><h3>Média</h3><p>Uma feature com algumas escolhas em aberto.</p><ul><li>Perguntas curtas e abordagens</li><li>2 a 5 stories</li><li>Revisão por story</li><li>Build e testes no fim</li></ul></div>
+      <div class="size"><h3>Grande</h3><p>Várias partes do sistema ou risco alto.</p><ul><li>Conversa completa e design escrito</li><li>Stories com dependências e interfaces</li><li>Revisão por story</li><li>Revisão final do conjunto com modelo forte</li><li>Se forem projetos independentes, dividir antes</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap two">
+    <div>
+      <h2>O que vi nos seus projetos</h2>
+      <p class="intro">41 features arquivadas em mash-potato, prompt-manager e easy-index.</p>
+      <ul>
+        <li>No mash-potato, a nano pulou o ID 0024, e o arquivo 0021 diz por dentro que é o 0023.</li>
+        <li>No easy-index, 3 das 11 stories da feature 0001 são só testes.</li>
+        <li>10 dos 41 arquivos não têm seção de arquivos alterados, incluindo os 3 últimos do mash-potato.</li>
+        <li>No uso da nano em 15/12, não houve agent revisor. O próprio orquestrador conferiu o trabalho.</li>
+        <li>O commit <code>6db1d86</code> trocou os modelos fixos (sonnet e haiku) por <code>inherit</code>.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>O que fica</h2>
+      <p class="intro">São as partes que já funcionam e que a proposta preserva.</p>
+      <ul>
+        <li>Estado em disco, que permite retomar depois de uma interrupção.</li>
+        <li>Histórico em <code>.shadow/features/</code>.</li>
+        <li>Pesquisa antes do plano, hoje só na nano.</li>
+        <li>Quem revisa não é quem implementa.</li>
+        <li>Specs lidas por lote, para poupar contexto.</li>
+        <li>Suporte a Claude Code e Antigravity.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <h2>Ordem sugerida</h2>
+    <ol class="order">
+      <li><strong>Unificar.</strong> Um estado, um contador, nano como encadeamento e referências antigas corrigidas.</li>
+      <li><strong>Deixar eficiente.</strong> Modelo por papel, processo por tamanho e paralelo só quando é seguro.</li>
+      <li><strong>Subir a qualidade.</strong> Plan com conversa, regras da ponytail e revisor com diff.</li>
+      <li><strong>Testar.</strong> Rodar cada cenário com a versão antiga e a nova, comparando tokens, tempo e defeitos.</li>
+    </ol>
+  </div>
+</section>
+
+<section class="open">
+  <div class="wrap">
+    <h2>Falta você decidir</h2>
+    <ul>
+      <li>O que mais incomoda hoje: lentidão, custo, qualidade do código ou burocracia? Isso pode mudar a ordem acima.</li>
+      <li>TDD pode ser dispensado em mudança trivial ou continua obrigatório sempre?</li>
+      <li>Há outras skills de referência para entrar na comparação, além da <a href="https://github.com/DietrichGebert/ponytail/blob/main/skills/ponytail/SKILL.md">ponytail</a>?</li>
+    </ul>
+    <p style="margin-top:1.8rem">Isto é uma proposta. Nenhuma skill foi alterada, e os ganhos ainda não foram medidos.</p>
+  </div>
+</section>
+</main>
+</body>
+</html>
