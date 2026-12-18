@@ -26,3 +26,28 @@ Isso mostra que a regra está escrita e não se contradiz. Não prova que um mod
 | Trocar um texto | 1 story, `TDD: trivial: text only`, tamanho `small` | Contrato, "Size" e "TDD" |
 | Feature que sugere story só de testes | Testes ficam na story do código | Seção 4 e tabela |
 | Duas telas usam o mesmo arquivo | Arquivo declarado nas duas, mesma fila | Seção 4, "exact `## Files`"; contrato, "Queues" |
+
+## shadow-run: agentes por situação
+
+| Situação | Workers | Revisores | Trecho que garante |
+|---|---|---|---|
+| 5 stories em 2 filas (3 e 2), paralelo | 2 | 2 | Seção 3, "Parallel"; seção 4, "one reviewer per queue" |
+| As mesmas, agente único | 2, um após o outro | 1 | Seção 3, "At most 3 stories"; seção 4, "Single" |
+| 3 stories em 1 fila | 1, sem perguntar o modo | 1 | Seção 2, item 3 |
+| 1 story pequena | 1 | 0, a sessão revisa | Seção 4, "`small` feature" |
+| 2 stories sem dependência, mesmo arquivo | 1 | 1 | Contrato, "Queues", item 1 |
+| 4 filas, `--parallel=2` | 2 por vez, 4 no total | 4 | Seção 3, "Start the next queue when one ends" |
+| Revisão falha 1 vez | o mesmo, retomado | o mesmo | Seção 4, FAIL, itens 1 e 2 |
+| Revisão falha 2 vezes | 1 novo com `opus` | o mesmo | Seção 4, FAIL, item 3 |
+| Story bloqueada com dependentes | dependentes não começam | só o que ficou pronto | Worker, "Blocker Criteria"; seção 4, primeiro parágrafo |
+| Story com `Risk: high` | `sonnet` | `opus` | Seção 3, tabela |
+
+## shadow-run: proteção do trabalho
+
+| Situação | Resultado esperado | Trecho que garante |
+|---|---|---|
+| Usuário tem mudança local em arquivo de uma story | Para e pergunta | Seção 1, item 3 |
+| Usuário tem mudança local em outro arquivo | Segue; a mudança não entra em commit | Worker, item 5 e "Negative Constraints" |
+| Dois workers fazem commit ao mesmo tempo | Espera e tenta de novo | Worker, item 5 |
+| Teste completo já falhava antes | Avisa e não corrige | Seção 5 |
+| Repositório em `master` | Cria `feature/<ID>-<slug>` | Seção 1, item 4 |

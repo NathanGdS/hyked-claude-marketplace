@@ -5,7 +5,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const DONE = 3; // last finished task of the implementation plan; checks of later tasks are "todo"
+const DONE = 4; // last finished task of the implementation plan; checks of later tasks are "todo"
 const from = (task) => ({ todo: task > DONE && `Task ${task}` });
 
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
