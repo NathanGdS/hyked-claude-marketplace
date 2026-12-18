@@ -5,9 +5,6 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-const DONE = 7; // last finished task of the implementation plan; checks of later tasks are "todo"
-const from = (task) => ({ todo: task > DONE && `Task ${task}` });
-
 const repo = join(dirname(fileURLToPath(import.meta.url)), "..");
 const plugin = join(repo, "plugins", "dev-team");
 const read = (...path) => readFileSync(join(plugin, ...path), "utf8").replace(/\r\n/g, "\n");
@@ -33,7 +30,7 @@ describe("every component", () => {
         assert.ok(agent(name).includes(`\n${line}\n`), line);
       assert.doesNotMatch(agent(name), /^tools:/m);
     });
-    test(`agent ${name} has the required sections`, from(6), () => {
+    test(`agent ${name} has the required sections`, () => {
       for (const title of ["Blocker Criteria", "Anti-Rationalization Table", "Negative Constraints"])
         assert.match(agent(name), new RegExp(`^## ${title}$`, "m"));
     });
@@ -42,16 +39,16 @@ describe("every component", () => {
 
 describe("size limits, in bytes", () => {
   const limits = [
-    [2, 5000, "references/shadow-contract.md"],
-    [3, 6000, "skills/shadow-plan/SKILL.md"],
-    [4, 9000, "skills/shadow-run/SKILL.md"],
-    [4, 4000, "agents/code-specialist.md"],
-    [4, 3500, "agents/shadow-reviewer.md"],
-    [6, 2500, "skills/shadow-finish/SKILL.md"],
-    [7, 2500, "skills/shadow-code/SKILL.md"],
+    [5000, "references/shadow-contract.md"],
+    [6000, "skills/shadow-plan/SKILL.md"],
+    [9000, "skills/shadow-run/SKILL.md"],
+    [4000, "agents/code-specialist.md"],
+    [3500, "agents/shadow-reviewer.md"],
+    [2500, "skills/shadow-finish/SKILL.md"],
+    [2500, "skills/shadow-code/SKILL.md"],
   ];
-  for (const [task, limit, file] of limits)
-    test(`${file} fits in ${limit}`, from(task), () => {
+  for (const [limit, file] of limits)
+    test(`${file} fits in ${limit}`, () => {
       const size = bytes(read(file));
       assert.ok(size <= limit, `${size} bytes`);
     });
@@ -60,89 +57,89 @@ describe("size limits, in bytes", () => {
 const RATIONALIZATIONS = "| Rationalization | Why It's Wrong | Required Action |";
 
 describe("shadow-contract", () => {
-  test("defines every file format and rule the skills share", from(2), () => {
+  test("defines every file format and rule the skills share", () => {
     const text = read("references", "shadow-contract.md");
     for (const part of ["counter", "root.md", "spec/US-N.md", "results/US-N.json", "Depends on:", "Risk:", "TDD:", "## Queues", "## Mode", "## Size", "## Resume"])
       assert.ok(text.includes(part), part);
     for (const mark of ["`[ ]`", "`[x]`", "`[~]`"]) assert.ok(text.includes(mark), mark);
   });
-  test("its JSON example is valid", from(2), () => {
+  test("its JSON example is valid", () => {
     const json = read("references", "shadow-contract.md").match(/```json\n([\s\S]*?)```/)[1];
     assert.deepEqual(Object.keys(JSON.parse(json)), ["us", "status", "commit", "files_changed", "tests", "shortcuts", "notes"]);
   });
 });
 
 describe("shadow-plan", () => {
-  test("runs in the session and reads the contract", from(3), () => {
+  test("runs in the session and reads the contract", () => {
     assert.match(skill("shadow-plan"), /\.\.\/\.\.\/references\/shadow-contract\.md/);
     assert.doesNotMatch(skill("shadow-plan"), /spec-architect/);
     assert.ok(!agents.includes("spec-architect"));
   });
-  test("has an anti-rationalization table", from(3), () => assert.ok(skill("shadow-plan").includes(RATIONALIZATIONS)));
+  test("has an anti-rationalization table", () => assert.ok(skill("shadow-plan").includes(RATIONALIZATIONS)));
 });
 
 describe("shadow-run", () => {
-  test("reads the contract and has an anti-rationalization table", from(4), () => {
+  test("reads the contract and has an anti-rationalization table", () => {
     assert.match(skill("shadow-run"), /\.\.\/\.\.\/references\/shadow-contract\.md/);
     assert.ok(skill("shadow-run").includes(RATIONALIZATIONS));
   });
-  test("calls the agents by their plugin name and sets every model", from(4), () => {
+  test("calls the agents by their plugin name and sets every model", () => {
     const text = skill("shadow-run");
     for (const part of ["hyked-dev:code-specialist", "hyked-dev:shadow-reviewer", "`sonnet`", "`opus`", "SendMessage", "send_message"])
       assert.ok(text.includes(part), part);
   });
-  test("offers both modes", from(4), () => {
+  test("offers both modes", () => {
     for (const flag of ["--mode=parallel|single", "--parallel=N"]) assert.ok(skill("shadow-run").includes(flag), flag);
   });
-  test("detects the old formats", from(5), () => {
+  test("detects the old formats", () => {
     for (const part of ["spec_state.json", "spec/root.md"]) assert.ok(skill("shadow-run").includes(part), part);
   });
 });
 
 describe("code-specialist", () => {
-  test("commits only its own files, without co-authors", from(4), () => {
+  test("commits only its own files, without co-authors", () => {
     const text = agent("code-specialist");
     for (const part of ["`git add -A`", "Co-Authored-By", "`.shadow/`", "shortcut:"]) assert.ok(text.includes(part), part);
   });
 });
 
 describe("shadow-reviewer", () => {
-  test("has a fixed output and asks for a concrete case", from(4), () => {
+  test("has a fixed output and asks for a concrete case", () => {
     for (const part of ["Spec: PASS | FAIL", "Quality: PASS | FAIL", "Case:", "Not verified:"])
       assert.ok(agent("shadow-reviewer").includes(part), part);
   });
 });
 
 describe("shadow-finish and shadow-docs", () => {
-  test("finish writes every section of the archive, in the session", from(6), () => {
+  test("finish writes every section of the archive, in the session", () => {
     for (const title of ["Summary", "Decisions", "Stories", "Commits", "Files changed", "Open shortcuts"])
       assert.ok(skill("shadow-finish").includes(`## ${title}`), title);
     assert.doesNotMatch(skill("shadow-finish"), /spec-archivist/);
     assert.ok(!agents.includes("spec-archivist"));
   });
-  test("docs reads the list of files that finish writes", from(6), () => {
+  test("docs reads the list of files that finish writes", () => {
     for (const part of ["## Files changed", "hyked-dev:spec-writer", "`sonnet`"]) assert.ok(skill("shadow-docs").includes(part), part);
   });
 });
 
 describe("shadow-code", () => {
-  test("replaces shadow-nano", from(7), () => {
+  test("replaces shadow-nano", () => {
     assert.ok(skills.includes("shadow-code"));
     assert.ok(!skills.includes("shadow-nano"));
   });
-  test("follows the three skills instead of repeating them", from(7), () => {
+  test("follows the three skills instead of repeating them", () => {
     for (const name of ["shadow-plan", "shadow-run", "shadow-finish"]) assert.ok(skill("shadow-code").includes(name), name);
   });
 });
 
 describe("repository docs", () => {
-  test("versions match in every manifest", from(8), () => {
+  test("versions match in every manifest", () => {
     const market = JSON.parse(readFileSync(join(repo, ".claude-plugin", "marketplace.json"), "utf8"));
     const entry = market.plugins.find((p) => p.name === "hyked-dev");
     const versions = [market.version, entry.version, JSON.parse(read("plugin.json")).version];
     assert.deepEqual(versions, ["0.3.0", "0.3.0", "0.3.0"]);
   });
-  test("no doc mentions a removed component", from(8), () => {
+  test("no doc mentions a removed component", () => {
     for (const doc of ["CLAUDE.md", "AGENTS.md", "README.md"]) {
       const text = readFileSync(join(repo, doc), "utf8").replace(/^> Migrating[\s\S]*?\n\r?\n/m, "");
       assert.doesNotMatch(text, /shadow-nano|nano-(plan|run|finish)|spec-architect|spec-archivist|review-agent\.md/, doc);

@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What This Is
 
-A Claude Code plugin marketplace implementing **Spec-Driven Development (SDD)** — structured feature planning via User Stories, parallel implementation by worker agents, and gated finalization. No build system; all components are markdown files.
+A Claude Code plugin marketplace implementing **Spec-Driven Development (SDD)** — structured feature planning via User Stories, implementation by worker agents with independent review, and gated finalization. No build system; all components are markdown files.
 
 Registry: `.claude-plugin/marketplace.json` — source of truth for plugin names, versions, and paths.
 
@@ -25,16 +25,16 @@ plugins/
 │       └── write-prd/
 └── dev-team/         → hyked-dev plugin (SDD workflow)
     ├── skills/
+    │   ├── shadow-code/
     │   ├── shadow-plan/
     │   ├── shadow-run/
     │   ├── shadow-finish/
     │   ├── shadow-docs/
-    │   └── shadow-nano/
+    │   └── tdd/
+    ├── references/       → shadow-contract.md + TDD references
     └── agents/
-        ├── spec-architect.md
         ├── code-specialist.md
-        ├── review-agent.md
-        ├── spec-archivist.md
+        ├── shadow-reviewer.md
         └── spec-writer.md
 ```
 
@@ -47,7 +47,7 @@ Skills are auto-discovered from `SKILL.md` files. Agents are auto-discovered fro
 **Skill (`SKILL.md`):**
 ```yaml
 ---
-name: {namespace}:{skill-name}   # e.g., shadow.plan or hyked:commiter
+name: {skill-name}               # same as the folder, e.g., shadow-plan
 description: |
   What it does and when to trigger
 tags: [tag1, tag2]
@@ -57,11 +57,12 @@ tags: [tag1, tag2]
 **Agent (`agents/*.md`):**
 ```yaml
 ---
-name: shadow:{agent-name}        # e.g., shadow:spec-architect
+name: {agent-name}               # same as the file, e.g., code-specialist
 description: What this agent does
-model: sonnet                    # sonnet | haiku | opus
-color: blue
-memory: project
+model: inherit                   # Antigravity compatible; the skill sets the model per call
+subagent: true
+mainAgent: false
+commandExecutionPolicy: sandbox
 ---
 ```
 
@@ -73,28 +74,30 @@ The `.shadow/` directory is created at runtime — not committed initially.
 
 ```
 .shadow/
-├── counter                          ← 4-digit ID, e.g. "0003"
+├── counter                          ← last ID used, e.g. "0003"
 ├── wip/
 │   └── 0003-feature-name/
+│       ├── root.md                  ← context, mode and story status
 │       ├── spec/
-│       │   ├── root.md             ← [ ] US-1, [ ] US-2, ...
 │       │   ├── US-1.md
 │       │   └── US-2.md
 │       └── results/
-│           ├── US-1.json           ← written by code-specialist
+│           ├── US-1.json            ← written by code-specialist
 │           └── US-2.json
 └── features/
-    └── 0003-feature-name.md        ← archived post-finish
+    └── 0003-feature-name.md         ← archived by shadow-finish
 ```
 
-**Pipeline phases:**
-1. `/shadow-plan` → `spec-architect` decomposes to User Stories → approval cycle → writes `spec/`
-2. `/shadow-run` → spawns parallel `code-specialist` agents per batch → each routes to `review-agent` → updates `root.md` checkboxes
-3. `/shadow-finish` → `spec-archivist` validates all stories complete → archives to `features/` → deletes `wip/`
-4. `/shadow-docs` → `spec-writer` reads archived feature + changed files → generates Mermaid flow docs
-5. `/shadow-nano` → runs all phases in sequence (Research → Plan → Run → Finish)
+Formats, IDs, queues and modes: `plugins/dev-team/references/shadow-contract.md` is the only source. Skills link to it instead of repeating it.
 
-**Gate:** `shadow-finish` MUST NOT archive if any `[ ]` checkbox remains in `root.md`.
+**Pipeline phases:**
+1. `/shadow-plan` → the session researches, drafts User Stories, gets approval → writes `root.md` and `spec/`
+2. `/shadow-run` → groups stories into queues → one `code-specialist` per queue (or a single agent) → one `shadow-reviewer` per queue → full test suite
+3. `/shadow-finish` → the session requires every story `[x]` → archives to `features/` → deletes `wip/`
+4. `/shadow-docs` → `spec-writer` reads the archive and changed files → generates Mermaid flow docs
+5. `/shadow-code` → runs plan, run and finish with one approval; resumes by ID
+
+**Gate:** `shadow-finish` MUST NOT archive if any `[ ]` or `[~]` remains in `root.md`.
 
 ---
 
@@ -106,7 +109,8 @@ The `.shadow/` directory is created at runtime — not committed initially.
    | Rationalization | Why It's Wrong | Required Action |
    ```
 3. Place under `plugins/{plugin}/skills/{skill-name}/SKILL.md`.
-4. Register namespace in frontmatter: `hyked:` for default plugin, `shadow.` for dev-team skills.
+4. `name` in the frontmatter MUST match the folder. The plugin name adds the prefix in Claude Code (`hyked-dev:`, `hyked-default:`).
+5. After changing a shadow skill or agent, run `node --test "evals/*.test.mjs"` and update `evals/scenarios.md`. Paid agent runs need the user's approval.
 
 ## Rules for Adding Agents
 
@@ -125,15 +129,16 @@ Enforcement words belong at the **beginning** of instructions. "MUST verify befo
 
 Skills are invoked via the Skill tool or `/` command:
 ```
+/shadow-code "Feature Name" --desc="Description"
+/shadow-code [FEATURE_ID]                 # resume
 /shadow-plan "Feature Name" --desc="Description"
-/shadow-run [FEATURE_ID] --parallel=N    # default 2, max 5
+/shadow-run [FEATURE_ID] --mode=parallel|single --parallel=N    # default 2, max 5
 /shadow-finish [FEATURE_ID]
 /shadow-docs [FEATURE_ID] --dist=[PATH]
-/shadow-nano "Feature Name" --desc="Description"
 /write-prd
 ```
 
-Agents are dispatched via the `<dispatch_required agent="shadow:agent-name">` block inside skills, which maps to `Agent(subagent_type: "shadow:agent-name", ...)`.
+Skills dispatch agents with `Agent(subagent_type: "hyked-dev:<agent>", model: ...)` in Claude Code and `invoke_subagent` with the unprefixed name in Antigravity.
 
 ---
 
