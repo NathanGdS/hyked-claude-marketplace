@@ -54,7 +54,7 @@ Write the choice to `Mode`.
 | Reviewer | `hyked-dev:shadow-reviewer` | `sonnet`; `opus` if any story in the diff is `Risk: high` |
 | Last attempt | `hyked-dev:code-specialist` | `opus` |
 
-MUST pass `model` in every Claude Code call; without it the agent inherits the most expensive model in use. In Antigravity, use `invoke_subagent` with the same names without `hyked-dev:` and no model.
+MUST pass `model` in every Claude Code call; without it the agent inherits the model of this session, which usually costs more. In Antigravity, use `invoke_subagent` with the same names without `hyked-dev:` and no model.
 
 The worker prompt has only:
 
@@ -72,7 +72,7 @@ Tell the user which workers started and with which stories. Then wait for their 
 
 ## 4. Review
 
-When a queue ends, read its result files. Mark `blocked` stories `[~]` and do not start stories that depend on them.
+When a worker ends, read its result files. Mark `blocked` stories `[~]` and do not start stories that depend on them. Review when the queue has no story left to run.
 
 No finished story: nothing to review. Otherwise, write their diff to `results/review-<n>.diff`:
 

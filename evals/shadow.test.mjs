@@ -103,6 +103,13 @@ describe("code-specialist", () => {
   });
 });
 
+describe("parallel workers in one folder", () => {
+  test("a failure in a file being edited by another worker is retried before blocking", () =>
+    assert.ok(agent("code-specialist").includes("wait a minute and run it again, up to 3 times")));
+  test("blocked stories are handled when each worker ends, not only at the end of the queue", () =>
+    assert.ok(skill("shadow-run").includes("When a worker ends, read its result files.")));
+});
+
 describe("shadow-reviewer", () => {
   test("has a fixed output and asks for a concrete case", () => {
     for (const part of ["Spec: PASS | FAIL", "Quality: PASS | FAIL", "Case:", "Not verified:"])

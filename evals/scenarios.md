@@ -49,6 +49,7 @@ Isso mostra que a regra está escrita e não se contradiz. Não prova que um mod
 | Usuário tem mudança local em arquivo de uma story | Para e pergunta | Seção 1, item 4 |
 | Usuário tem mudança local em outro arquivo | Segue; a mudança não entra em commit | Worker, item 5 e "Negative Constraints" |
 | Dois workers fazem commit ao mesmo tempo | Espera e tenta de novo | Worker, item 5 |
+| Teste da story falha porque outro worker está no meio de uma edição | Espera e repete até 3 vezes antes de bloquear | Worker, item 4 |
 | Teste completo já falhava antes | Avisa e não corrige | Seção 5 |
 | Repositório em `master` | Cria `feature/<ID>-<slug>` | Seção 1, item 5 |
 
