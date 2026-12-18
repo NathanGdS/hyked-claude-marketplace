@@ -46,8 +46,20 @@ Isso mostra que a regra está escrita e não se contradiz. Não prova que um mod
 
 | Situação | Resultado esperado | Trecho que garante |
 |---|---|---|
-| Usuário tem mudança local em arquivo de uma story | Para e pergunta | Seção 1, item 3 |
+| Usuário tem mudança local em arquivo de uma story | Para e pergunta | Seção 1, item 4 |
 | Usuário tem mudança local em outro arquivo | Segue; a mudança não entra em commit | Worker, item 5 e "Negative Constraints" |
 | Dois workers fazem commit ao mesmo tempo | Espera e tenta de novo | Worker, item 5 |
 | Teste completo já falhava antes | Avisa e não corrige | Seção 5 |
-| Repositório em `master` | Cria `feature/<ID>-<slug>` | Seção 1, item 4 |
+| Repositório em `master` | Cria `feature/<ID>-<slug>` | Seção 1, item 5 |
+
+## shadow-run: retomada e formato antigo
+
+| Situação | Resultado esperado | Trecho que garante |
+|---|---|---|
+| US-1 `[x]`; US-2 `[ ]` com resultado `done`; US-3 e US-4 sem resultado | Implementa US-3 e US-4; US-2 vai direto à revisão | Contrato, "Resume"; seção 3, "go straight to review" |
+| Todas `[ ]` com resultado `done` | Nenhum worker, só revisão | Contrato, "Resume" |
+| Queda no meio de uma story, com arquivos alterados | Para e pergunta | Seção 1, item 4 |
+| `Mode` já gravado | Não pergunta de novo | Seção 2, item 2 |
+| Pasta com `spec_state.json` (nano antiga) | Nenhum agente, nada apagado, cita `/shadow-plan` | Seção 1, item 2 |
+| Pasta com `spec/root.md` (run antiga) | Igual | Seção 1, item 2 |
+| Todas `[x]` | Sugere `/shadow-finish` | Seção 1, item 3 |

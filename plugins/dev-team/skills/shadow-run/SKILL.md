@@ -21,10 +21,11 @@ You coordinate in this session. Workers write the code, reviewers read it, and o
 ## 1. Prepare
 
 1. Find the feature in `.shadow/wip/`. No ID and more than one feature: ask which one.
-2. Read `root.md` and the specs of the `[ ]` stories, and apply the **Resume** table. Nothing left: say so and suggest `/shadow-finish`.
-3. Files of those stories with uncommitted changes: STOP and ask. They may be the user's work or the rest of an interrupted run.
-4. On `main` or `master`, create `feature/<ID>-<slug>`.
-5. If `Base` is `unset`, write the current commit there.
+2. **Old format:** if the folder has `spec_state.json` or `spec/root.md`, STOP. Start no agent and change no file. Tell the user that it came from a version before 0.3.0, and that they can finish it with that version or plan it again with `/shadow-plan`.
+3. Read `root.md` and the specs of the `[ ]` stories, and apply the **Resume** table. Nothing left: say so and suggest `/shadow-finish`.
+4. Files of those stories with uncommitted changes: STOP and ask. They may be the user's work or the rest of an interrupted run.
+5. On `main` or `master`, create `feature/<ID>-<slug>`.
+6. If `Base` is `unset`, write the current commit there.
 
 ## 2. Queues and mode
 
@@ -45,7 +46,7 @@ Write the choice to `Mode`.
 
 - **Parallel:** one worker per queue, up to `N`, all in the same message. Start the next queue when one ends.
 - **Single:** one worker at a time, through the queues in order.
-- **At most 3 stories per worker.** A new worker takes the next block. In single mode, prefer to switch where a queue ends.
+- **At most 3 stories per worker.** Skip those that already have a `done` result: they go straight to review. A new worker takes the next block. In single mode, prefer to switch where a queue ends.
 
 | Role | Claude Code `Agent` | Model in Claude Code |
 |---|---|---|
