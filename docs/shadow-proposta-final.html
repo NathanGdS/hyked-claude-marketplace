@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shadow: proposta final</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    color-scheme: light;
+    --wall: #dfe3ee;
+    --wall-lit: #f3f5fa;
+    --shade: #bcc3d8;
+    --ink: #1f1b44;
+    --ink-soft: #4b4a70;
+    --lamp: #ffc93c;
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { background: var(--wall); color: var(--ink); font: 400 1.0625rem/1.55 "Schibsted Grotesk", "Segoe UI", sans-serif; }
+  .wrap { width: min(1120px, 100% - 2.5rem); margin-inline: auto; }
+  h1, h2, h3 { line-height: 1.1; text-wrap: balance; }
+  h2 { font-size: clamp(1.7rem, 3.4vw, 2.5rem); font-weight: 900; letter-spacing: -.02em; }
+  h3 { font-size: 1.2rem; font-weight: 700; }
+  code, pre { font-family: Consolas, monospace; font-size: .92em; }
+  code { overflow-wrap: anywhere; }
+  .flag { white-space: nowrap; }
+  section { padding-block: 4.5rem; }
+  section.plain + section.plain { padding-top: 0; }
+  .intro { max-width: 64ch; margin-top: .8rem; color: var(--ink-soft); }
+  ul, ol { padding-left: 1.2rem; }
+  li + li { margin-top: .5rem; }
+  a { color: inherit; }
+
+  .hero { background: var(--lamp); padding-top: 4rem; overflow: hidden; }
+  .hero .wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: 3rem; align-items: end; }
+  .cast { position: relative; font-size: clamp(4rem, 13vw, 10rem); font-weight: 900; letter-spacing: -.055em; line-height: .8; padding-bottom: .62em; }
+  .cast span { position: relative; z-index: 1; display: block; }
+  .cast::after { content: "Shadow"; position: absolute; left: -.17em; top: .69em; transform-origin: 0 0; transform: skewX(38deg) scaleY(-.72) translateY(-100%); color: #d99a12; opacity: .75; }
+  .hero p { max-width: 42ch; padding-bottom: 3.5rem; font-size: 1.2rem; line-height: 1.45; }
+
+  /* Linha do tempo */
+  .tabs { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: 2rem; }
+  .tabs button { font: inherit; font-weight: 700; color: var(--ink); background: var(--shade); border: 0; padding: .7rem 1.1rem; cursor: pointer; }
+  .tabs button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  button:focus-visible, a:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .chart { background: var(--wall-lit); padding: 1.8rem; margin-top: 1rem; }
+  .row { display: grid; grid-template-columns: 7.5rem 1fr; align-items: center; margin-top: .7rem; }
+  .track { position: relative; height: 2.6rem; background: var(--wall); }
+  .bar { position: absolute; inset-block: 0; background: var(--ink); color: #fff; font-size: .9rem; font-weight: 700; white-space: nowrap; display: grid; place-content: center; border-right: 2px solid var(--wall-lit); overflow: hidden; }
+  .bar.ramp { background: var(--lamp); color: var(--ink); z-index: 1; }
+  .bar.rev { background: none; color: var(--ink); border: 2px dashed var(--ink); }
+  .axis { display: flex; justify-content: space-between; margin: .5rem 0 0 7.5rem; font-size: .9rem; color: var(--ink-soft); }
+  .verdict { margin-top: 1.4rem; font-size: 1.15rem; font-weight: 500; max-width: 68ch; }
+  .key { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin-top: 1.1rem; font-size: .95rem; }
+  .key span::before { content: ""; display: inline-block; width: 1rem; height: 1rem; margin-right: .45rem; vertical-align: -.15rem; background: var(--ink); }
+  .key .k-ramp::before { background: var(--lamp); }
+  .key .k-rev::before { background: none; border: 2px dashed var(--ink); }
+
+  /* Etapas */
+  .steps { margin-top: 2.2rem; display: grid; gap: 6px; }
+  .step { display: grid; grid-template-columns: 11rem 1fr 1fr; background: var(--wall-lit); }
+  .step > * { padding: 1.4rem; }
+  .step h3 { background: var(--ink); color: #fff; font-size: 1.5rem; font-weight: 900; }
+  .step .rules { background: #e9ecf5; }
+
+  .dark { background: var(--ink); color: #fff; }
+  .dark .intro { color: #cfd0ea; }
+  .ask { display: grid; grid-template-columns: 1.15fr 1fr; gap: 3rem; margin-top: 2rem; align-items: start; }
+  .card { background: var(--wall-lit); color: var(--ink); padding: 1.6rem; }
+  .card p { margin-top: .5rem; }
+  .opt { margin-top: .8rem; padding: .9rem 1rem; background: var(--shade); }
+  .opt.pick { background: var(--lamp); }
+  .opt b { display: block; }
+
+  table { width: 100%; border-collapse: collapse; margin-top: 2.2rem; }
+  th, td { text-align: left; vertical-align: top; padding: 1rem 1.2rem; }
+  thead th:first-child, tbody th { padding-left: 0; }
+  tbody th { font-weight: 700; width: 19%; }
+  tbody tr { border-top: 6px solid var(--wall); }
+  tbody td { background: var(--wall-lit); }
+  td.old { background: var(--shade); }
+
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3.5rem; }
+  .two > div > ul, .two > div > ol, .two > div > p { margin-top: 1.2rem; }
+  pre { margin-top: 1.4rem; background: var(--wall-lit); padding: 1.4rem; line-height: 1.6; white-space: pre-wrap; }
+  .lit { background: var(--lamp); }
+  .lit ul { margin-top: 1.4rem; max-width: 74ch; }
+  .note { margin-top: 1.4rem; max-width: 74ch; }
+
+  @media (max-width: 800px) {
+    section { padding-block: 3.2rem; }
+    .hero { padding-block: 3rem 0; }
+    .hero .wrap, .two, .ask { grid-template-columns: 1fr; }
+    .hero .wrap { gap: 1rem; }
+    .hero p { padding-bottom: 2.5rem; }
+    .two, .ask { gap: 2.5rem; }
+    .chart { padding: 1.1rem; }
+    .row { grid-template-columns: 1fr; gap: .25rem; }
+    .axis { margin-left: 0; }
+    .bar { font-size: .66rem; letter-spacing: -.02em; }
+    .step { grid-template-columns: 1fr; }
+    .step > * { padding: 1.1rem; }
+    table, tbody, tr, th, td { display: block; }
+    thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    tbody tr { border: 0; margin-top: 1.8rem; }
+    tbody th { width: auto; padding: 0 0 .6rem; font-size: 1.15rem; }
+    td::before { content: attr(data-label); display: block; font-weight: 700; }
+  }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1 class="cast" aria-label="Shadow, proposta final"><span>Shadow</span></h1>
+    <p>Proposta final. Menos releitura para ganhar tempo, modelo certo em cada papel para cortar custo, e uma revisão independente para manter a qualidade.</p>
+  </div>
+</header>
+
+<main>
+<section class="plain">
+  <div class="wrap">
+    <h2>Quanto tempo e quanto custa</h2>
+    <p class="intro">A mesma feature de 5 stories, nos três jeitos de executar. É uma simulação feita sobre o log real de 15/12, sem rodar nenhum agente.</p>
+    <div class="tabs" role="group" aria-label="Modo de execução">
+      <button type="button" data-v="real" aria-pressed="true">Como foi em 15/12</button>
+      <button type="button" data-v="par" aria-pressed="false">Novo: paralelo</button>
+      <button type="button" data-v="one" aria-pressed="false">Novo: agente único</button>
+    </div>
+    <div class="chart" aria-live="polite">
+      <div id="rows"></div>
+      <div class="axis" aria-hidden="true"><span>0</span><span>12 min</span><span>24 min</span><span>36 min</span></div>
+      <p class="verdict" id="verdict"></p>
+      <div class="key"><span class="k-ramp">lendo o projeto antes de editar</span><span>implementando</span><span class="k-rev">revisão, tempo ainda não medido</span></div>
+    </div>
+    <p class="note">Custos só dos agentes, pela tabela de preços da API. O gráfico mostra o pior caso de tempo, com toda a releitura de hoje. A economia de custo vem do Sonnet e de menos revisores. A fila por worker reduz a releitura e o tempo.</p>
+  </div>
+</section>
+
+<section class="plain">
+  <div class="wrap">
+    <h2>O fluxo novo</h2>
+    <p class="intro">Um só formato para todos. O comando principal passa a ser <strong>/shadow-code</strong>, no lugar da nano: roda plan, run e finish na própria sessão, com uma única aprovação.</p>
+    <div class="steps">
+      <div class="step">
+        <h3>plan</h3>
+        <div><p>Roda na sessão principal, sem subagent.</p><ol style="margin-top:.7rem"><li>Lê docs e código afetado.</li><li>Pergunta uma coisa por vez, já com um palpite.</li><li>Mostra 2 ou 3 abordagens, se houver escolha real.</li><li>Corta o que não precisa existir.</li><li>Escreve as stories e pede aprovação.</li></ol></div>
+        <div class="rules"><p>Cada story declara:</p><ul style="margin-top:.7rem"><li>critérios de aceite e comando de verificação</li><li>arquivos que vai tocar</li><li>de quais stories depende</li><li>interfaces que usa e entrega</li></ul><p style="margin-top:.7rem">Teste nunca vira story separada. Acima de 8 arquivos, a story é dividida.</p></div>
+      </div>
+      <div class="step">
+        <h3>run</h3>
+        <div><ol><li>Monta as filas a partir das dependências e dos arquivos.</li><li>Pergunta o modo, com uma recomendação.</li><li>Cada worker faz sua fila em ordem, com um commit por story.</li><li>Um revisor confere cada fila terminada.</li><li>O master roda build e testes completos.</li></ol></div>
+        <div class="rules"><ul><li>Stories com arquivo em comum ficam na mesma fila.</li><li>O worker roda só os testes da sua story.</li><li>Para e pergunta antes de algo irreversível, como apagar dados, mexer em permissões ou fazer deploy.</li><li>Só o master altera o status geral.</li></ul></div>
+      </div>
+      <div class="step">
+        <h3>finish</h3>
+        <div><p>Também roda na sessão principal. Confere que tudo foi aprovado, escreve o arquivo da feature e só então remove a pasta de trabalho.</p></div>
+        <div class="rules"><p>O arquivo guarda decisões, stories, commits, arquivos alterados e atalhos pendentes. Story pendente ou bloqueada impede o finish.</p></div>
+      </div>
+      <div class="step">
+        <h3>docs</h3>
+        <div><p>Opcional, como hoje. Gera o fluxo em Mermaid a partir do arquivo da feature.</p></div>
+        <div class="rules"><p>Passa a funcionar sempre, porque a lista de arquivos vira obrigatória no finish.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="dark">
+  <div class="wrap">
+    <h2>A run pergunta como executar</h2>
+    <div class="ask">
+      <div class="card">
+        <h3>Como você quer executar a 0025?</h3>
+        <p>São 5 stories em 2 filas independentes.</p>
+        <div class="opt pick"><b>Paralelo, 2 workers (recomendado)</b>US-1, US-2, US-3 em um. US-4, US-5 no outro. Termina antes.</div>
+        <div class="opt"><b>Agente único</b>Um worker por vez, em ordem, reportando ao master. Custo parecido, demora mais, mais fácil de acompanhar.</div>
+      </div>
+      <div>
+        <h3>Como ela recomenda</h3>
+        <ul style="margin-top:1rem">
+          <li><strong>Uma fila só:</strong> avisa e usa agente único, sem perguntar.</li>
+          <li><strong>Filas independentes e de tamanho parecido:</strong> recomenda paralelo.</li>
+          <li><strong>Uma fila grande e outra mínima:</strong> recomenda agente único.</li>
+          <li><strong>Mais de 3 stories por worker:</strong> um novo assume o próximo bloco. Na simulação, um só até o fim sai mais caro, porque o contexto incha.</li>
+        </ul>
+        <p style="margin-top:1rem">Para pular a pergunta: <code class="flag">--mode=parallel</code> ou <code class="flag">--mode=single</code>. O <code class="flag">--parallel=N</code> continua como limite de workers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="plain">
+  <div class="wrap">
+    <h2>Quem revisa em cada tamanho</h2>
+    <table>
+      <thead><tr><th scope="col">Tamanho</th><th scope="col">Quando</th><th scope="col">Quem implementa</th><th scope="col">Quem revisa</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Pequena</th><td data-label="Quando">1 story, até 2 arquivos sem contar testes, sem risco alto</td><td data-label="Quem implementa">1 worker</td><td data-label="Quem revisa">O próprio master lê o diff</td></tr>
+        <tr><th scope="row">Média</th><td data-label="Quando">2 a 5 stories</td><td data-label="Quem implementa">1 worker por fila, ou agente único</td><td data-label="Quem revisa">1 revisor no fim de cada fila</td></tr>
+        <tr><th scope="row">Grande</th><td data-label="Quando">Mais de 5 stories ou várias partes do sistema</td><td data-label="Quem implementa">1 worker por fila, em blocos de até 3 stories</td><td data-label="Quem revisa">1 revisor por fila. O master confere os pontos de contato entre elas</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Login, permissões, pagamento, migração ou exclusão de dados nunca contam como mudança pequena. Nesses casos, o revisor usa o modelo forte.</p>
+  </div>
+</section>
+
+<section class="plain">
+  <div class="wrap two">
+    <div>
+      <h2>Como a revisão funciona</h2>
+      <ol>
+        <li>O revisor recebe só o diff da fila, as specs e o resumo dos testes.</li>
+        <li>Responde a duas perguntas: cumpre a spec? O código está bom?</li>
+        <li>Cada achado traz <code>arquivo:linha</code>, gravidade e um caso concreto de falha.</li>
+        <li>Crítico ou importante volta para o <strong>mesmo worker</strong>, que já conhece o código. Detalhe menor só é anotado.</li>
+        <li>O mesmo revisor confere apenas a correção.</li>
+        <li>Após 2 correções sem sucesso, um worker com modelo forte tenta uma vez. Se falhar, a story fica bloqueada e você é avisado.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Como o worker escreve</h2>
+      <ul>
+        <li>Reusa o que já existe no repo. Depois, biblioteca padrão. Depois, dependência instalada. Código novo por último.</li>
+        <li>TDD obrigatório em tudo que é novo, corrige bug ou tem lógica.</li>
+        <li>TDD dispensado só no trivial: texto, estilo, renomeação ou configuração sem lógica.</li>
+        <li>Na dúvida se é trivial, não é.</li>
+        <li>Atalho consciente fica marcado no código: <code>shortcut: limite, quando melhorar</code>.</li>
+        <li>Nunca corta validação, segurança, acessibilidade ou tratamento de erro que evita perda de dados.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="plain">
+  <div class="wrap">
+    <h2>Agentes: de cinco para três</h2>
+    <p class="intro">Planejar exige conversa, e arquivar é mecânico. Nenhum dos dois precisa de um agente separado.</p>
+    <table>
+      <thead><tr><th scope="col">Agente</th><th scope="col">Hoje</th><th scope="col">Proposta no Claude Code</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">spec-architect</th><td class="old" data-label="Hoje">Subagent, modelo da sessão</td><td data-label="Proposta">Sai. A plan faz o trabalho na sessão</td></tr>
+        <tr><th scope="row">code-specialist</th><td class="old" data-label="Hoje">1 por story, modelo da sessão</td><td data-label="Proposta">1 por fila, modelo médio (Sonnet)</td></tr>
+        <tr><th scope="row">shadow-reviewer</th><td class="old" data-label="Hoje">1 por story, modelo da sessão</td><td data-label="Proposta">1 por fila, modelo médio. Forte (Opus) em risco alto</td></tr>
+        <tr><th scope="row">spec-archivist</th><td class="old" data-label="Hoje">Subagent, modelo da sessão</td><td data-label="Proposta">Sai. A finish faz o trabalho na sessão</td></tr>
+        <tr><th scope="row">spec-writer</th><td class="old" data-label="Hoje">1 por feature, modelo da sessão</td><td data-label="Proposta">1 por feature, modelo médio</td></tr>
+      </tbody>
+    </table>
+    <p class="note">Com 5 stories em 2 filas, sem correções e sem docs, o caminho plan, run e finish cai de <strong>12 agentes para 4</strong> no paralelo, ou <strong>3</strong> no agente único, que troca de worker após 3 stories. O modelo é escolhido pela skill na chamada. No Antigravity, a documentação só mostra o modelo definido no arquivo do agente, então eles seguem com <code>inherit</code>.</p>
+  </div>
+</section>
+
+<section class="plain">
+  <div class="wrap two">
+    <div>
+      <h2>Um estado só</h2>
+<pre>.shadow/
+  counter           último ID usado
+  wip/0025-nome/
+    root.md         contexto, decisões, status
+    spec/US-1.md    uma spec por story
+    results/US-1.json
+  features/0025-nome.md</pre>
+    </div>
+    <div>
+      <h2>Dá para retomar</h2>
+      <ul>
+        <li>Plan, run, finish e shadow-code leem os mesmos arquivos.</li>
+        <li>O worker grava o resultado de cada story assim que termina, com o commit. Se cair na quarta, as três primeiras estão salvas.</li>
+        <li>Cada worker escreve só os próprios resultados, então dois nunca disputam o mesmo arquivo.</li>
+        <li>O próximo ID é sempre o maior entre o contador e as pastas existentes, mais um. Acaba a repetição de números.</li>
+        <li>Os arquivos antigos em <code>features/</code> continuam como estão.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="plain">
+  <div class="wrap">
+    <h2>O que veio de cada referência</h2>
+    <table>
+      <thead><tr><th scope="col">Referência</th><th scope="col">Entra</th><th scope="col">Fica de fora</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Superpowers, com o brainstorming</th><td data-label="Entra">Conversa antes do plano, abordagens, revisão por diff, devolver a falha ao mesmo worker</td><td class="old" data-label="Fica de fora">Revisor a cada tarefa e skills longas</td></tr>
+        <tr><th scope="row"><a href="https://github.com/DietrichGebert/ponytail">Ponytail</a></th><td data-label="Entra">“Isso precisa existir?”, ordem de reuso, marcador de atalho, achado com caso concreto</td><td class="old" data-label="Fica de fora">Um teste só por lógica nova. Seu TDD prevalece</td></tr>
+        <tr><th scope="row"><a href="https://github.com/addyosmani/agent-skills">agent-skills</a></th><td data-label="Entra">Pergunta com palpite, stories verticais com dependências, commit por story, testes das skills</td><td class="old" data-label="Fica de fora">As 26 skills e vários revisores por entrega</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="plain">
+  <div class="wrap two">
+    <div>
+      <h2>Ordem de construção</h2>
+      <ol>
+        <li><strong>Checagens gratuitas.</strong> Testes do texto das skills, cenários e leitor de custo dos logs. Nenhum agente pago.</li>
+        <li><strong>Estado e plan.</strong> Formato único, contador e stories com dependências.</li>
+        <li><strong>Run, worker e revisor.</strong> Filas, pergunta de modo e modelo por papel.</li>
+        <li><strong>Finish, docs e shadow-code.</strong> O shadow-code substitui a nano e só encadeia as etapas.</li>
+        <li><strong>Limpeza.</strong> Remover os 2 agentes e atualizar README, CLAUDE.md e AGENTS.md.</li>
+        <li><strong>Conferência.</strong> Seguir os cenários pelo texto final e comparar com a simulação.</li>
+      </ol>
+    </div>
+    <div>
+      <h2>Como saber se deu certo</h2>
+      <ul>
+        <li>Na próxima feature real, o log mostra custo e tempo menores que os de 15/12, guardadas as proporções.</li>
+        <li>Nenhum defeito a mais depois da revisão.</li>
+        <li>Uma feature interrompida continua de onde parou, inclusive se começou pelo shadow-code.</li>
+        <li>Dois workers nunca editam o mesmo arquivo.</li>
+        <li>Funciona no Claude Code e no Antigravity.</li>
+      </ul>
+      <p>Se o modelo médio precisar de correções demais e anular a economia, o worker volta ao modelo da sessão.</p>
+    </div>
+  </div>
+</section>
+
+<section class="lit">
+  <div class="wrap">
+    <h2>Escolhas que acompanham o design</h2>
+    <p class="note">Você já decidiu os dois modos, a revisão por fila, o master nas pequenas e a regra do TDD. Estas foram propostas por mim e aprovadas com o design:</p>
+    <ul>
+      <li>Remover <code>spec-architect</code> e <code>spec-archivist</code>.</li>
+      <li>Fazer um commit por story, numa branch <code>feature/*</code>, sem coautoria.</li>
+      <li>Manter os workers paralelos na mesma pasta, sem worktree por fila. É mais rápido de iniciar, mas um worker pode ver código pela metade do outro. Por isso a suíte completa só roda no fim.</li>
+      <li>Usar Sonnet como modelo médio e 3 stories como limite por worker. Eram 5; a simulação mostrou que 3 sai mais barato.</li>
+    </ul>
+    <p class="note"><strong>Nenhuma skill foi alterada ainda.</strong> O próximo passo é o plano de implementação.</p>
+  </div>
+</section>
+</main>
+
+<script>
+  // [rótulo, início, duração, tipo] em minutos. Origem: log da nano de 15/12.
+  const views = {
+    real: {
+      rows: [
+        ["Worker 1", [["", 0, 3.03, "ramp"], ["US-1", 3.03, 3.33]]],
+        ["Worker 2", [["", 0, 1.5, "ramp"], ["US-4", 1.5, 3.63]]],
+        ["Worker 3", [["", 5.33, .65, "ramp"], ["US-5", 5.98, 5.14]]],
+        ["Worker 4", [["", 6.62, 2.27, "ramp"], ["US-2", 8.89, 5.36]]],
+        ["Worker 5", [["", 14.7, .94, "ramp"], ["US-3", 15.64, 3.23]]]
+      ],
+      text: "Medido: cerca de US$ 9,35 e 19 minutos, com 5 workers no Opus e nenhum agente revisor."
+    },
+    par: {
+      rows: [
+        ["Worker 1", [["", 0, 3.03, "ramp"], ["US-1", 3.03, 3.33], ["US-2", 6.36, 7.63], ["US-3", 13.99, 4.17], ["revisão", 18.2, 5, "rev"]]],
+        ["Worker 2", [["", 0, 1.5, "ramp"], ["US-4", 1.5, 3.63], ["US-5", 5.13, 5.79], ["revisão", 11, 5, "rev"]]]
+      ],
+      text: "Estimado: cerca de US$ 5,30 (de 4,60 a 7,80) e 15 a 18 minutos de implementação, já com 2 revisores."
+    },
+    one: {
+      rows: [
+        ["Worker 1", [["", 0, 3.03, "ramp"], ["US-1", 3.03, 3.33], ["US-2", 6.36, 7.63], ["US-3", 13.99, 4.17]]],
+        ["Worker 2", [["", 18.16, 1.5, "ramp"], ["US-4", 19.66, 3.63], ["US-5", 23.29, 5.79], ["revisão", 29.2, 5, "rev"]]]
+      ],
+      text: "Estimado: cerca de US$ 5,00 (de 4,30 a 7,50) e 24 a 29 minutos de implementação, já com 1 revisor."
+    }
+  };
+  const total = 36, rows = document.getElementById("rows");
+  function show(key) {
+    rows.innerHTML = views[key].rows.map(([name, bars]) =>
+      `<div class="row"><span>${name}</span><div class="track">${bars.map(([label, start, len, type = ""]) =>
+        `<div class="bar ${type}" style="left:${start / total * 100}%;width:${len / total * 100}%">${label}</div>`).join("")}</div></div>`).join("");
+    document.getElementById("verdict").textContent = views[key].text;
+    document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === key));
+  }
+  document.querySelector(".tabs").addEventListener("click", e => e.target.dataset.v && show(e.target.dataset.v));
+  show("real");
+</script>
+</body>
+</html>
