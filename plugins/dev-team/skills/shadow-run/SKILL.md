@@ -22,7 +22,7 @@ You coordinate in this session. Workers write the code, reviewers read it, and o
 
 1. Find the feature in `.shadow/wip/`. No ID and more than one feature: ask which one.
 2. **Old format:** if the folder has `spec_state.json` or `spec/root.md`, STOP. Start no agent and change no file. Tell the user that it came from a version before 0.3.0, and that they can finish it with that version or plan it again with `/shadow-plan`.
-3. Read `root.md` and the specs of the `[ ]` stories, and apply the **Resume** table. Nothing left: say so and suggest `/shadow-finish`.
+3. Read `root.md` and the specs of the `[ ]` stories, and apply the **Resume** table. No `[ ]` left: skip to step 5, because the last run may have stopped before the full test suite.
 4. Files of those stories with uncommitted changes: STOP and ask. They may be the user's work or the rest of an interrupted run.
 5. On `main` or `master`, create `feature/<ID>-<slug>`.
 6. If `Base` is `unset`, write the current commit there.

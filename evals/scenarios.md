@@ -62,4 +62,16 @@ Isso mostra que a regra está escrita e não se contradiz. Não prova que um mod
 | `Mode` já gravado | Não pergunta de novo | Seção 2, item 2 |
 | Pasta com `spec_state.json` (nano antiga) | Nenhum agente, nada apagado, cita `/shadow-plan` | Seção 1, item 2 |
 | Pasta com `spec/root.md` (run antiga) | Igual | Seção 1, item 2 |
-| Todas `[x]` | Sugere `/shadow-finish` | Seção 1, item 3 |
+| Todas `[x]`, queda antes da suíte completa | Roda a suíte e só então sugere `/shadow-finish` | Seção 1, item 3; seções 5 e 6 |
+
+## shadow-finish e shadow-docs
+
+| Situação | Resultado esperado | Trecho que garante |
+|---|---|---|
+| Todas `[x]` | Arquivo criado e conferido, depois `wip/<ID>` apagada | finish, etapas 3 a 5 |
+| Uma `[ ]` ou uma `[~]` | Para, lista e não apaga nada | finish, HARD GATE |
+| Falha ao escrever o arquivo | `wip/` continua lá | finish, etapa 4 |
+| `shortcut:` em arquivo alterado | Aparece em `## Open shortcuts` | finish, etapa 2 |
+| `wip/` no formato antigo | Para e explica | finish, etapa 1 |
+| Docs de feature nova | Usa `## Files changed` | docs, etapa 2 |
+| Docs de feature antiga, sem a seção | Usa caminhos citados no arquivo ou pede a lista | docs, etapa 2 |

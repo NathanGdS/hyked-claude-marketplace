@@ -1,47 +1,46 @@
 ---
-description: Finalizes a feature, archives the technical specifications, and cleans up the WIP environment.
-tags: [sdd, finalization, archive]
 name: shadow-finish
+description: |
+  Closes a shadow feature: checks that every User Story was approved, writes the archive in .shadow/features/ and removes the WIP folder.
+  Use when the user invokes /shadow-finish, or wants a completed shadow feature archived.
+tags: [sdd, finalization, archive]
 ---
 
 # shadow-finish
 
-Spawns `spec-archivist` (`invoke_subagent` in Antigravity, `Agent`/`Task` in Claude Code) to validate all User Stories are complete, generate the archive document, and remove the WIP directory.
+You do this in the session, without agents.
 
-**Usage:**
 ```
 /shadow-finish [FEATURE_ID]
 ```
 
-If `FEATURE_ID` is omitted, uses the most recent folder in `.shadow/wip/`.
+Formats: [shadow-contract.md](../../references/shadow-contract.md).
 
-## Dispatch
+1. **Find** the feature in `.shadow/wip/`. No ID and more than one feature: ask which one. If it has `spec_state.json` or `spec/root.md`, STOP: it came from a version before 0.3.0 and must be finished with that version.
 
-Dispatch `spec-archivist` (`invoke_subagent` with `TypeName: "spec-archivist"` in Antigravity, or `Agent` / `Task` with `subagent_type: "spec-archivist"` in Claude Code):
+   **HARD GATE:** every story in `root.md` MUST be `[x]`. With any `[ ]` or `[~]`, STOP, list them and change nothing. FORBIDDEN: marking a story yourself to pass the gate.
 
-```yaml
-subagent: "spec-archivist"
-prompt: |
-    Feature ID: {FEATURE_ID argument, or most recent folder in .shadow/wip/ if omitted}
+2. **Collect** commits and changed files from `results/*.json`, and search the changed files that still exist for `shortcut:`.
 
-    Steps:
-    1. Locate feature folder: .shadow/wip/{FEATURE_ID}-*/
-       If not found → STOP: "Feature {FEATURE_ID} not found in .shadow/wip/"
-    2. Read root.md. Check all User Story checkboxes.
-       If any [ ] (pending) entries exist → STOP and list them:
-       "Cannot finish: the following US are incomplete: US-X, US-Y"
-       Do NOT archive a feature with any incomplete US.
-    3. On all [x] confirmed:
-       a. Create archive file: .shadow/features/{ID}-{feature-name}.md
-          Content:
-          - Feature Title and ID
-          - Completion Date
-          - List of implemented User Stories with their titles
-       b. Delete WIP directory: .shadow/wip/{ID}-{feature-name}/
-    4. Report:
-       "Feature {ID} archived → .shadow/features/{ID}-{feature-name}.md. WIP removed."
+3. **Write** `.shadow/features/<ID>-<slug>.md`:
+
+```markdown
+# 0025 — Feature title
+
+Completed: YYYY-MM-DD
+
+## Summary
+## Decisions
+## Stories
+## Commits
+## Files changed
+## Open shortcuts
 ```
 
-## Agents
+   `Files changed` has one path per line, without duplicates. `Open shortcuts` has `path:line — limit, when to upgrade`, or `none`.
 
-- **spec-archivist**: Librarian. Validates completion, generates the feature archive, and purges the WIP directory. Will not archive if any US is incomplete.
+4. **Read the archive back.** It MUST exist and list every story. If not, STOP and keep the WIP folder.
+
+5. **Delete** only `.shadow/wip/<ID>-<slug>/`. Do not touch `counter` or the code.
+
+6. **Report** the archive path and open shortcuts. Suggest `/shadow-docs <ID>` if a flow document would help.
