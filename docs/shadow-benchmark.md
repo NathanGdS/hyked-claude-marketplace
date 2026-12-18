@@ -28,3 +28,25 @@ Conclusões: a economia de custo vem do Sonnet e de menos revisores; a fila redu
 - **Releitura:** é o que o worker leu antes da primeira edição. Dentro da fila, a simulação mantém 0%, 50% ou 100% dela.
 - **Sonnet:** mesmos tokens do Opus, pela metade do preço. O pior caso soma 30% de tokens. A qualidade do Sonnet nessas tarefas não foi medida.
 - **Conferência do método:** aplicado às 5 stories separadas, ele dá US$ 9,81, contra US$ 9,35 medidos.
+
+## Conferência com o texto final
+
+A feature de 15/12 (US-1 → US-2 → US-3 e US-4 → US-5), seguida pelas skills da versão 0.3.0:
+
+| | Paralelo | Agente único |
+|---|---|---|
+| Perguntas do `/shadow-code` depois do rascunho | 1 | 1 |
+| Workers | 2, `sonnet` | 2, `sonnet`, um após o outro |
+| Revisores | 2 | 1 |
+| Total de agentes | 4 | 3 |
+
+São os mesmos números usados na simulação. Se alguma story for `Risk: high`, o revisor dela usa `opus` e custa o dobro do estimado.
+
+Os comandos git das skills foram testados em um repositório descartável, com dois processos fazendo commit ao mesmo tempo: houve disputa pelo `index.lock`, a repetição resolveu, e nenhuma mudança local do usuário entrou nos commits.
+
+## O que ainda não foi provado
+
+- Nenhuma skill nova rodou com agentes reais, no Claude Code ou no Antigravity.
+- A qualidade do Sonnet como worker e o custo real da revisão.
+
+A prova sai da próxima feature feita com `/shadow-code`: rodar `evals/usage.mjs` no log dela e comparar com a tabela acima.

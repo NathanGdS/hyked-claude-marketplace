@@ -61,12 +61,12 @@
 - Produces: `evals/scenarios.md`, uma tabela por skill com "Situação", "Resultado esperado" e "Linha da skill que garante isso". **Passo a passo** significa: ler só o texto da skill, seguir cada situação e preencher a terceira coluna. Coluna vazia é falha.
 - Produces: `node evals/usage.mjs <sessao.jsonl>`, que lê um log já existente e mostra, por agente: modelo, turnos, tokens, minutos e custo estimado. Conta cada `message.id` uma vez e inclui os logs da subpasta `<sessao>/`. Preços em uma tabela no topo do arquivo, com a data.
 
-- [ ] **Step 1: Criar a branch.** Run: `git switch -c feature/shadow-code-pipeline`. Commitar a proposta e este plano: `docs: add shadow-code design and implementation plan`.
-- [ ] **Step 2: Escrever `usage.test.mjs`** com um log mínimo: mensagem repetida conta uma vez, dois modelos são somados separadamente, linha inválida é ignorada. Run: `node --test "evals/*.test.mjs"`. Expected: FAIL.
-- [ ] **Step 3: Escrever `usage.mjs`.** Expected: PASS. Conferir com a sessão de 15/12: os 5 workers somam cerca de US$ 9,35.
-- [ ] **Step 4: Escrever as checagens gerais** em `shadow.test.mjs`: frontmatter com `name` igual à pasta ou ao arquivo; limites de bytes; agents com as três seções obrigatórias; nenhum link para arquivo inexistente em `references/`. Deixar as que falham hoje marcadas com `todo` e o número da task que as resolve.
-- [ ] **Step 5: Registrar a simulação** em `docs/shadow-benchmark.md`, com método, premissas e a tabela da seção "Simulação" deste plano.
-- [ ] **Step 6: Commit.** `test(dev-team): add free shadow checks and usage reader`
+- [x] **Step 1: Criar a branch.** Run: `git switch -c feature/shadow-code-pipeline`. Commitar a proposta e este plano: `docs: add shadow-code design and implementation plan`.
+- [x] **Step 2: Escrever `usage.test.mjs`** com um log mínimo: mensagem repetida conta uma vez, dois modelos são somados separadamente, linha inválida é ignorada. Run: `node --test "evals/*.test.mjs"`. Expected: FAIL.
+- [x] **Step 3: Escrever `usage.mjs`.** Expected: PASS. Conferir com a sessão de 15/12: os 5 workers somam cerca de US$ 9,35.
+- [x] **Step 4: Escrever as checagens gerais** em `shadow.test.mjs`: frontmatter com `name` igual à pasta ou ao arquivo; limites de bytes; agents com as três seções obrigatórias; nenhum link para arquivo inexistente em `references/`. Deixar as que falham hoje marcadas com `todo` e o número da task que as resolve.
+- [x] **Step 5: Registrar a simulação** em `docs/shadow-benchmark.md`, com método, premissas e a tabela da seção "Simulação" deste plano.
+- [x] **Step 6: Commit.** `test(dev-team): add free shadow checks and usage reader`
 
 ### Task 2: Contrato compartilhado
 
@@ -76,7 +76,7 @@
 **Interfaces:**
 - Produces: todos os formatos abaixo, usados pelas Tasks 3 a 7. As skills o leem em `../../references/shadow-contract.md`, relativo à própria pasta.
 
-- [ ] **Step 1: Escrever o contrato** com exatamente estas regras:
+- [x] **Step 1: Escrever o contrato** com exatamente estas regras:
 
 **Layout**
 
@@ -162,8 +162,8 @@ Produces: ...
 
 **Tamanho:** `small` com 1 story, até 2 arquivos sem contar testes e risco normal. `medium` até 5 stories. `large` acima disso.
 
-- [ ] **Step 2: Conferir.** Run: `node --test "evals/*.test.mjs"`. Expected: contrato dentro de 5000 bytes. Fazer à mão as filas de 3 exemplos: cadeia de 3, duas cadeias independentes e duas stories com o mesmo arquivo. Registrar em `scenarios.md`.
-- [ ] **Step 3: Commit.** `feat(dev-team): add shared shadow state contract`
+- [x] **Step 2: Conferir.** Run: `node --test "evals/*.test.mjs"`. Expected: contrato dentro de 5000 bytes. Fazer à mão as filas de 3 exemplos: cadeia de 3, duas cadeias independentes e duas stories com o mesmo arquivo. Registrar em `scenarios.md`.
+- [x] **Step 3: Commit.** `feat(dev-team): add shared shadow state contract`
 
 ### Task 3: shadow-plan
 
@@ -176,11 +176,11 @@ Produces: ...
 - Consumes: contrato da Task 2.
 - Produces: `wip/<ID>-<slug>/root.md` e `spec/US-N.md`. Uso: `/shadow-plan "Name" --desc="..."`. Quando chamada pela shadow-code, junta aprovação e modo na mesma pergunta e grava `Mode`.
 
-- [ ] **Step 1: Escrever as checagens e os cenários.**
+- [x] **Step 1: Escrever as checagens e os cenários.**
   - Estático: a skill cita `shadow-contract.md`, não cita `spec-architect` e tem tabela anti-racionalização.
   - Cenários: `counter` em 0003 com `features/0007-*` resulta em 0008; pedido já aprovado não pergunta de novo; usuário cancela e nada é gravado; pedido trivial; feature que exigiria story só de testes.
-- [ ] **Step 2: Ver falhar.** Run: `node --test "evals/*.test.mjs"`. Expected: FAIL. No passo a passo, a skill atual deixa colunas vazias.
-- [ ] **Step 3: Reescrever a skill** com estas etapas, na sessão principal:
+- [x] **Step 2: Ver falhar.** Run: `node --test "evals/*.test.mjs"`. Expected: FAIL. No passo a passo, a skill atual deixa colunas vazias.
+- [x] **Step 3: Reescrever a skill** com estas etapas, na sessão principal:
   1. Ler docs da raiz e o código afetado antes de perguntar. Não perguntar o que o projeto responde.
   2. Perguntar uma coisa por vez, com palpite e motivo, só se a resposta mudar o que será construído.
   3. Mostrar 2 ou 3 abordagens com recomendação quando houver escolha real. Se só houver um caminho sensato, dizer isso em uma linha.
@@ -190,9 +190,9 @@ Produces: ...
   7. Aprovação explícita já presente no pedido vale. "Parece bom" sobre outra coisa não vale.
   8. Gravar os arquivos e responder com ID, stories e próximo comando.
   Incluir tabela anti-racionalização com: "é familiar, pulo a pesquisa", "faço os testes em outra story", "o usuário tem pressa, gravo antes de aprovar".
-- [ ] **Step 4: Remover `spec-architect.md`.**
-- [ ] **Step 5: Ver passar.** Run: `node --test "evals/*.test.mjs"`. Expected: PASS. Todos os cenários com a terceira coluna preenchida.
-- [ ] **Step 6: Commit.** `feat(dev-team)!: run shadow-plan in session with shared contract`
+- [x] **Step 4: Remover `spec-architect.md`.**
+- [x] **Step 5: Ver passar.** Run: `node --test "evals/*.test.mjs"`. Expected: PASS. Todos os cenários com a terceira coluna preenchida.
+- [x] **Step 6: Commit.** `feat(dev-team)!: run shadow-plan in session with shared contract`
 
 ### Task 4: Worker, revisor e shadow-run
 
@@ -208,7 +208,7 @@ Produces: ...
 - Dispatch do worker: caminho do wip, lista ordenada das stories, pasta absoluta de `references/` e regra de commit. Só caminhos, sem colar specs.
 - Dispatch do revisor: arquivo de diff, caminhos das specs e dos resultados e `Constraints` do `root.md`.
 
-- [ ] **Step 1: Escrever as checagens e os cenários.** Estático: nomes com `hyked-dev:`, `model` explícito por papel, proibição de `git add -A` e de coautoria. Cenários:
+- [x] **Step 1: Escrever as checagens e os cenários.** Estático: nomes com `hyked-dev:`, `model` explícito por papel, proibição de `git add -A` e de coautoria. Cenários:
 
 | Situação | Workers | Revisores |
 |---|---|---|
@@ -221,8 +221,8 @@ Produces: ...
 | Revisão falha 2 vezes | 1 novo com `opus` | o mesmo revisor |
 | Story bloqueada com dependentes | dependentes não são iniciadas | revisa o que ficou pronto |
 
-- [ ] **Step 2: Ver falhar.** Run: `node --test "evals/*.test.mjs"`. Expected: FAIL.
-- [ ] **Step 3: Reescrever `code-specialist.md`.** Recebe uma fila e, para cada story, em ordem:
+- [x] **Step 2: Ver falhar.** Run: `node --test "evals/*.test.mjs"`. Expected: FAIL.
+- [x] **Step 3: Reescrever `code-specialist.md`.** Recebe uma fila e, para cada story, em ordem:
   1. Ler a spec e o código que ela toca, incluindo chamadores.
   2. Escolher a primeira opção que resolve: reusar do repo, biblioteca padrão, dependência instalada, código novo mínimo.
   3. `TDD: required`: um teste falhando, código mínimo, próximo teste, refatorar no verde. Ler `tests.md` antes do primeiro teste e `mocking.md` só se precisar de mock.
@@ -231,7 +231,7 @@ Produces: ...
   6. Gravar `results/US-N.json` antes de começar a próxima.
 
   Story bloqueada: gravar `blocked` e seguir só com as que não dependem dela. Atalho consciente: comentário `shortcut: <limit>, <when to upgrade>` e entrada em `shortcuts`. Nunca cortar validação, segurança, acessibilidade ou erro que evita perda de dados. STOP antes de ação irreversível, spec ambígua ou arquivo fora das specs. Resposta final: uma linha por story, sem código.
-- [ ] **Step 4: Reescrever `shadow-reviewer.md`.** Somente leitura. Lê o diff uma vez e só abre outro arquivo para checar um risco nomeado. Não confia no relato do worker e não roda a suíte completa. Saída:
+- [x] **Step 4: Reescrever `shadow-reviewer.md`.** Somente leitura. Lê o diff uma vez e só abre outro arquivo para checar um risco nomeado. Não confia no relato do worker e não roda a suíte completa. Saída:
 
 ```
 Spec: PASS | FAIL
@@ -241,7 +241,7 @@ Not verified: <items or none>
 ```
 
   Só `critical` e `important` geram FAIL. Sem caso concreto, não há achado. Verifica também código desnecessário, duplicação do que já existe e testes que não testam nada.
-- [ ] **Step 5: Reescrever `shadow-run/SKILL.md`:**
+- [x] **Step 5: Reescrever `shadow-run/SKILL.md`:**
   1. Localizar a feature. Com mais de uma em `wip/` e sem ID, perguntar qual.
   2. Conferir que os arquivos das stories não têm mudanças locais; se tiverem, perguntar. Em `main` ou `master`, criar `feature/<ID>-<slug>`. Gravar `Base`.
   3. Montar as filas e definir o modo: flag, `Mode` já gravado, ou pergunta com as duas opções e a recomendação. Uma fila só ou `small`: avisar e seguir em `single`. Gravar `Mode`.
@@ -254,8 +254,8 @@ Not verified: <items or none>
 
   Modelos no Claude Code, sempre explícitos em `model`: worker `sonnet`; revisor `sonnet`, ou `opus` se houver `Risk: high`; última tentativa `opus`. No Antigravity, omitir.
   Tabela anti-racionalização com: "corrijo eu mesmo, é rápido", "a correção é pequena, não precisa revisar", "um worker por story é mais seguro", "o worker disse que passou".
-- [ ] **Step 6: Ver passar.** Run: `node --test "evals/*.test.mjs"`. Expected: PASS, com todos os cenários preenchidos.
-- [ ] **Step 7: Commit.** `feat(dev-team)!: run stories by queue with one reviewer each`
+- [x] **Step 6: Ver passar.** Run: `node --test "evals/*.test.mjs"`. Expected: PASS, com todos os cenários preenchidos.
+- [x] **Step 7: Commit.** `feat(dev-team)!: run stories by queue with one reviewer each`
 
 ### Task 5: Retomada e formato antigo
 
@@ -266,11 +266,11 @@ Not verified: <items or none>
 **Interfaces:**
 - Consumes: regras de retomada do contrato da Task 2.
 
-- [ ] **Step 1: Escrever os cenários.** US-1 `[x]`, US-2 com resultado `done` sem revisão, US-3 e US-4 sem resultado: só US-3 e US-4 são implementadas, e US-2 entra na revisão. Formato antigo: nenhum agente, nada apagado, resposta cita `/shadow-plan`. Estático: a skill cita `spec_state.json` e `spec/root.md`.
-- [ ] **Step 2: Ver falhar.** Run: `node --test "evals/*.test.mjs"`. Expected: FAIL.
-- [ ] **Step 3: Ajustar a skill.** Antes de tudo, detectar formato antigo (`spec_state.json` ou `spec/root.md`) e STOP com a explicação. Resultado `done` sem revisão vai direto ao revisor.
-- [ ] **Step 4: Ver passar.** Run: `node --test "evals/*.test.mjs"`. Expected: PASS, cenários preenchidos.
-- [ ] **Step 5: Commit.** `feat(dev-team): resume interrupted runs and detect legacy state`
+- [x] **Step 1: Escrever os cenários.** US-1 `[x]`, US-2 com resultado `done` sem revisão, US-3 e US-4 sem resultado: só US-3 e US-4 são implementadas, e US-2 entra na revisão. Formato antigo: nenhum agente, nada apagado, resposta cita `/shadow-plan`. Estático: a skill cita `spec_state.json` e `spec/root.md`.
+- [x] **Step 2: Ver falhar.** Run: `node --test "evals/*.test.mjs"`. Expected: FAIL.
+- [x] **Step 3: Ajustar a skill.** Antes de tudo, detectar formato antigo (`spec_state.json` ou `spec/root.md`) e STOP com a explicação. Resultado `done` sem revisão vai direto ao revisor.
+- [x] **Step 4: Ver passar.** Run: `node --test "evals/*.test.mjs"`. Expected: PASS, cenários preenchidos.
+- [x] **Step 5: Commit.** `feat(dev-team): resume interrupted runs and detect legacy state`
 
 ### Task 6: shadow-finish e shadow-docs
 
@@ -285,12 +285,12 @@ Not verified: <items or none>
 - Consumes: `root.md` e `results/US-N.json` do contrato.
 - Produces: `.shadow/features/<ID>-<slug>.md` com os títulos `## Summary`, `## Decisions`, `## Stories`, `## Commits`, `## Files changed`, `## Open shortcuts`. A shadow-docs lê `## Files changed`.
 
-- [ ] **Step 1: Escrever as checagens e os cenários.** Estático: os seis títulos do arquivo aparecem na finish, a docs cita `## Files changed`, nenhuma cita `spec-archivist`. Cenários: tudo `[x]`; uma `[ ]`; uma `[~]`; falha ao escrever o arquivo, caso em que `wip/` não é apagada; atalho `shortcut:` em arquivo alterado.
-- [ ] **Step 2: Ver falhar.** Run: `node --test "evals/*.test.mjs"`. Expected: FAIL.
-- [ ] **Step 3: Reescrever a finish** na sessão: exigir todas `[x]`; escrever o arquivo a partir de `root.md` e dos resultados; procurar `shortcut:` nos arquivos alterados; confirmar que o arquivo existe e lista todas as stories; só então apagar `wip/<ID>-*`. Nunca alterar `counter` nem código.
-- [ ] **Step 4: Ajustar a docs e o `spec-writer`:** usar `hyked-dev:spec-writer`, `model: sonnet` no Claude Code e ler `## Files changed`. Arquivo antigo sem essa seção: usar os caminhos citados no texto ou pedir a lista, sem inventar. Adicionar ao `spec-writer` Blocker Criteria e Anti-Rationalization Table.
-- [ ] **Step 5: Remover `spec-archivist.md`, ver passar** com `node --test "evals/*.test.mjs"` e cenários preenchidos.
-- [ ] **Step 6: Commit.** `feat(dev-team)!: archive features in session with changed files`
+- [x] **Step 1: Escrever as checagens e os cenários.** Estático: os seis títulos do arquivo aparecem na finish, a docs cita `## Files changed`, nenhuma cita `spec-archivist`. Cenários: tudo `[x]`; uma `[ ]`; uma `[~]`; falha ao escrever o arquivo, caso em que `wip/` não é apagada; atalho `shortcut:` em arquivo alterado.
+- [x] **Step 2: Ver falhar.** Run: `node --test "evals/*.test.mjs"`. Expected: FAIL.
+- [x] **Step 3: Reescrever a finish** na sessão: exigir todas `[x]`; escrever o arquivo a partir de `root.md` e dos resultados; procurar `shortcut:` nos arquivos alterados; confirmar que o arquivo existe e lista todas as stories; só então apagar `wip/<ID>-*`. Nunca alterar `counter` nem código.
+- [x] **Step 4: Ajustar a docs e o `spec-writer`:** usar `hyked-dev:spec-writer`, `model: sonnet` no Claude Code e ler `## Files changed`. Arquivo antigo sem essa seção: usar os caminhos citados no texto ou pedir a lista, sem inventar. Adicionar ao `spec-writer` Blocker Criteria e Anti-Rationalization Table.
+- [x] **Step 5: Remover `spec-archivist.md`, ver passar** com `node --test "evals/*.test.mjs"` e cenários preenchidos.
+- [x] **Step 6: Commit.** `feat(dev-team)!: archive features in session with changed files`
 
 ### Task 7: shadow-code no lugar da shadow-nano
 
@@ -303,12 +303,12 @@ Not verified: <items or none>
 - Consumes: skills `shadow-plan`, `shadow-run` e `shadow-finish`.
 - Produces: `/shadow-code "Name" --desc="..." [--mode=...] [--parallel=N]` e `/shadow-code <ID>` para retomar.
 
-- [ ] **Step 1: Escrever as checagens e os cenários.** Estático: a pasta `shadow-code/` existe, `shadow-nano/` não. Cenários: feature nova com 2 filas faz uma pergunta só; com 1 fila não oferece modo; retomar com ID no meio da run, ou só faltando a finish; story bloqueada para antes da finish.
-- [ ] **Step 2: Ver falhar.** Run: `node --test "evals/*.test.mjs"`. Expected: FAIL.
-- [ ] **Step 3: Escrever a skill.** Descrição dispara com "/shadow-code", "run the full shadow pipeline" e "plan and implement this feature". Conteúdo: carregar e seguir plan, run e finish em ordem, na própria sessão, sem agente intermediário e sem repetir regras delas. Uma pergunta única após o rascunho: aprovar em paralelo, aprovar em agente único, ajustar ou cancelar; com uma fila só, sem as opções de modo. Com ID, continuar da etapa em que os arquivos mostram que parou. Qualquer `[~]`: parar antes da finish e listar.
-- [ ] **Step 4: Remover `shadow-nano/`.**
-- [ ] **Step 5: Ver passar.** Run: `node --test "evals/*.test.mjs"`. Expected: PASS, cenários preenchidos, nenhum `todo` restante.
-- [ ] **Step 6: Commit.** `feat(dev-team)!: replace shadow-nano with shadow-code`
+- [x] **Step 1: Escrever as checagens e os cenários.** Estático: a pasta `shadow-code/` existe, `shadow-nano/` não. Cenários: feature nova com 2 filas faz uma pergunta só; com 1 fila não oferece modo; retomar com ID no meio da run, ou só faltando a finish; story bloqueada para antes da finish.
+- [x] **Step 2: Ver falhar.** Run: `node --test "evals/*.test.mjs"`. Expected: FAIL.
+- [x] **Step 3: Escrever a skill.** Descrição dispara com "/shadow-code", "run the full shadow pipeline" e "plan and implement this feature". Conteúdo: carregar e seguir plan, run e finish em ordem, na própria sessão, sem agente intermediário e sem repetir regras delas. Uma pergunta única após o rascunho: aprovar em paralelo, aprovar em agente único, ajustar ou cancelar; com uma fila só, sem as opções de modo. Com ID, continuar da etapa em que os arquivos mostram que parou. Qualquer `[~]`: parar antes da finish e listar.
+- [x] **Step 4: Remover `shadow-nano/`.**
+- [x] **Step 5: Ver passar.** Run: `node --test "evals/*.test.mjs"`. Expected: PASS, cenários preenchidos, nenhum `todo` restante.
+- [x] **Step 6: Commit.** `feat(dev-team)!: replace shadow-nano with shadow-code`
 
 ### Task 8: Documentação e versão
 
@@ -316,21 +316,21 @@ Not verified: <items or none>
 - Modify: `README.md`, `CLAUDE.md`, `AGENTS.md`
 - Modify: `plugins/dev-team/plugin.json`, `.claude-plugin/marketplace.json`
 
-- [ ] **Step 1: Atualizar os três docs:** comandos, tabela de agents, árvore `.shadow/`, pipeline, formato de frontmatter real (`name` sem `shadow:` ou `hyked:`) e regra da finish para `[~]`. No README, uma nota de migração: `/shadow-nano` virou `/shadow-code`; terminar features abertas antes de atualizar.
-- [ ] **Step 2: Versão `0.3.0`** no `plugin.json` do dev-team, na entrada `hyked-dev` e no marketplace. Trocar a sugestão `/shadow-nano` por `/shadow-code`.
-- [ ] **Step 3: Procurar sobras.** Run: `git grep -nE "shadow-nano|nano-(plan|run|finish)|spec_state|review-agent|spec-architect|spec-archivist" -- . ":!docs" ":!evals"`. Expected: só a nota de migração e a detecção de formato antigo.
-- [ ] **Step 4: Validar.** Run: `claude plugin validate .`, `claude plugin validate plugins/dev-team`, `agy plugin validate ./plugins/dev-team`. Expected: todos aprovados; o agy mostra `skills 6 · agents 3`.
-- [ ] **Step 5: Commit.** `docs: document shadow-code pipeline and bump to 0.3.0`
+- [x] **Step 1: Atualizar os três docs:** comandos, tabela de agents, árvore `.shadow/`, pipeline, formato de frontmatter real (`name` sem `shadow:` ou `hyked:`) e regra da finish para `[~]`. No README, uma nota de migração: `/shadow-nano` virou `/shadow-code`; terminar features abertas antes de atualizar.
+- [x] **Step 2: Versão `0.3.0`** no `plugin.json` do dev-team, na entrada `hyked-dev` e no marketplace. Trocar a sugestão `/shadow-nano` por `/shadow-code`.
+- [x] **Step 3: Procurar sobras.** Run: `git grep -nE "shadow-nano|nano-(plan|run|finish)|spec_state|review-agent|spec-architect|spec-archivist" -- . ":!docs" ":!evals"`. Expected: só a nota de migração e a detecção de formato antigo.
+- [x] **Step 4: Validar.** Run: `claude plugin validate .`, `claude plugin validate plugins/dev-team`, `agy plugin validate ./plugins/dev-team`. Expected: todos aprovados; o agy mostra `skills 6 · agents 3`.
+- [x] **Step 5: Commit.** `docs: document shadow-code pipeline and bump to 0.3.0`
 
 ### Task 9: Conferência final, sem gastar
 
 **Files:**
 - Modify: `docs/shadow-benchmark.md`
 
-- [ ] **Step 1: Passo a passo completo** da feature de 15/12 (5 stories, 2 filas) pelo texto final das skills, nos dois modos. Contar agentes, modelos e perguntas, e comparar com a simulação.
-- [ ] **Step 2: Rodar tudo.** `node --test "evals/*.test.mjs"`, `claude plugin validate .`, `agy plugin validate ./plugins/dev-team`. Expected: tudo aprovado.
-- [ ] **Step 3: Registrar o que não foi provado:** nenhuma skill nova rodou com agentes reais. A prova vem na próxima feature que o usuário fizer de qualquer forma: rodar `node evals/usage.mjs` no log dela e comparar com a simulação. Conferir nela também o Antigravity, se for usado.
-- [ ] **Step 4: Commit.** `docs(dev-team): record shadow cost simulation`
+- [x] **Step 1: Passo a passo completo** da feature de 15/12 (5 stories, 2 filas) pelo texto final das skills, nos dois modos. Contar agentes, modelos e perguntas, e comparar com a simulação.
+- [x] **Step 2: Rodar tudo.** `node --test "evals/*.test.mjs"`, `claude plugin validate .`, `agy plugin validate ./plugins/dev-team`. Expected: tudo aprovado.
+- [x] **Step 3: Registrar o que não foi provado:** nenhuma skill nova rodou com agentes reais. A prova vem na próxima feature que o usuário fizer de qualquer forma: rodar `node evals/usage.mjs` no log dela e comparar com a simulação. Conferir nela também o Antigravity, se for usado.
+- [x] **Step 4: Commit.** `docs(dev-team): record shadow cost simulation`
 
 ## Simulação
 
