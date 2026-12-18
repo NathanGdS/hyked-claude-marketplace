@@ -15,9 +15,9 @@ No build system. No dependencies. Just markdown files that Antigravity and Claud
 Install individual plugins directly from GitHub or a local clone using `agy`:
 
 ```bash
-agy plugin install https://github.com/NathanGdS/hyked-claude-marketplace/tree/main/plugins/dev-team
-agy plugin install https://github.com/NathanGdS/hyked-claude-marketplace/tree/main/plugins/default
-agy plugin install https://github.com/NathanGdS/hyked-claude-marketplace/tree/main/plugins/constitution
+agy plugin install https://github.com/NathanGdS/hyked-claude-marketplace/tree/master/plugins/dev-team
+agy plugin install https://github.com/NathanGdS/hyked-claude-marketplace/tree/master/plugins/default
+agy plugin install https://github.com/NathanGdS/hyked-claude-marketplace/tree/master/plugins/constitution
 ```
 
 Or clone the repository and open it in Antigravity — `.agents/plugins.json` registers `./plugins` for automatic workspace discovery.
