@@ -75,3 +75,15 @@ Isso mostra que a regra está escrita e não se contradiz. Não prova que um mod
 | `wip/` no formato antigo | Para e explica | finish, etapa 1 |
 | Docs de feature nova | Usa `## Files changed` | docs, etapa 2 |
 | Docs de feature antiga, sem a seção | Usa caminhos citados no arquivo ou pede a lista | docs, etapa 2 |
+
+## shadow-code
+
+| Situação | Resultado esperado | Trecho que garante |
+|---|---|---|
+| Feature nova com 2 filas | Uma pergunta, com aprovação e modo juntos | "One question"; plan, seção 5; run, seção 2, item 2 |
+| Feature nova com 1 fila | Uma pergunta, sem modo | "With one queue" |
+| `--mode=single` | Uma pergunta, sem modo | "with `--mode` given" |
+| Retomar com a run pela metade | Segue na run | "Resume", linha 1 |
+| Retomar faltando só a finish | Roda a suíte e arquiva | "Resume", linha 2 |
+| Story bloqueada no fim da run | Para antes da finish e lista | "Before finishing", HARD GATE |
+| Teste completo falhando por causa da feature | Não arquiva | "Before finishing", HARD GATE |
