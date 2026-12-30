@@ -20,6 +20,7 @@ plugins/
 │   └── skills/
 │       ├── commiter/
 │       ├── obsidian-note/
+│       ├── skill-audit/
 │       ├── skill-creator/
 │       ├── skill-tester/
 │       └── write-prd/

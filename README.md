@@ -82,6 +82,7 @@ Productivity, knowledge management, and cross-tool utilities.
 |---|---|
 | `/commiter` | Creates atomic conventional commits |
 | `/obsidian-note` | Converts text into Obsidian markdown notes |
+| `/skill-audit` | Audits third-party skills/plugins before install and scans installed skills against known malware campaigns |
 | `/skill-creator` | Creates new skills with TDD discipline |
 | `/skill-tester` | Tests skills against anti-rationalization scenarios |
 | `/write-prd` | Generates a PRD from client brief with mandatory interview + repo exploration |
@@ -138,6 +139,7 @@ File formats, IDs and queue rules are in [shadow-contract.md](plugins/dev-team/r
 │   │   └── skills/
 │   │       ├── commiter/
 │   │       ├── obsidian-note/
+│   │       ├── skill-audit/
 │   │       ├── skill-creator/
 │   │       ├── skill-tester/
 │   │       └── write-prd/
